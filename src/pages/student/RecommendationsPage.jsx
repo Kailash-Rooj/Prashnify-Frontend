@@ -3,11 +3,11 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, CheckCircle2, Circle, Sparkles, Users } from 'lucide-react';
 
 const INITIAL_WEEKLY_PLAN = [
-  { id: 'd1', day: 'Mon', task: 'DNA Replication Custom Drill (25 Qs)', target: '/create-test?subject=Molecular%20Biology', done: true },
+  { id: 'd1', day: 'Mon', task: 'DNA Replication Practice Set (25 Qs in Learning Mode)', target: '/practice-sets', done: true },
   { id: 'd2', day: 'Tue', task: 'Immunology Complement Pathways Subtopic Drill (15 Qs)', target: '/subtopics?subject=Immunology', done: true },
   { id: 'd3', day: 'Wed', task: 'Enzyme Kinetics & Hardy-Weinberg NAT Numericals', target: '/create-test?subject=Biochemistry', done: false },
   { id: 'd4', day: 'Thu', task: 'Review Saved Questions & Mistake Notes', target: '/saved-questions', done: false },
-  { id: 'd5', day: 'Fri', task: 'Review Accuracy Trend & Subject Performance', target: '/performance', done: false },
+  { id: 'd5', day: 'Fri', task: '1-on-1 Mentorship Strategy Review (Dr. Ananya Deshmukh)', target: '/mentorship', done: false },
   { id: 'd6', day: 'Sat', task: 'Full Mock 8 — Live All-India Test Window (First Attempt)', target: '/test-series', done: false },
   { id: 'd7', day: 'Sun', task: 'Error Analysis & Weak Topic Re-test', target: '/weak-topics', done: false }
 ];
@@ -50,7 +50,7 @@ export default function RecommendationsPage() {
           <span className="badge badge-info mb-sm">Mentorship Match</span>
           <h3 style={{ fontSize: 17 }}>Book a 1-on-1 Error Audit</h3>
           <p className="text-sm text-secondary mt-sm mb-md">Rohan Kulkarni (AIR 11, IIT Bombay) specializes in Biochemistry &amp; NAT numericals — ₹299/hr, pay only after acceptance.</p>
-          <Link to="/performance" className="btn btn-secondary btn-sm"><Users size={14} /> View Analytics</Link>
+          <Link to="/mentorship" className="btn btn-secondary btn-sm"><Users size={14} /> Explore Mentors</Link>
         </div>
       </div>
 

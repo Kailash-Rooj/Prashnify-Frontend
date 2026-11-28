@@ -19,7 +19,7 @@ export default function TestSeriesPage() {
       questions: FULL_MOCK_8_QUESTIONS.slice(0, test.questionCount || 60),
       marking: test.marking
     });
-    navigate(`/exam?mode=series&seriesId=${series.id}&testId=${test.id}`);
+    navigate(`/exam-instructions?mode=series&seriesId=${series.id}&testId=${test.id}`);
   };
 
   return (
@@ -29,7 +29,7 @@ export default function TestSeriesPage() {
           <h1 className="page-title">All-India Test Series</h1>
           <p className="page-description">Scheduled national mocks under real exam conditions with MCQ, MSQ &amp; NAT sections and All-India Rank.</p>
         </div>
-        <Link to="/create-test" className="btn btn-secondary">Build Custom Test</Link>
+        <Link to="/practice-sets" className="btn btn-secondary">Switch to Practice Sets (Learning Mode)</Link>
       </div>
 
       <div className="alert alert-info mb-lg">

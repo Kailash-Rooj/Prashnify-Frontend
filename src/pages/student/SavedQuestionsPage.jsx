@@ -32,7 +32,7 @@ export default function SavedQuestionsPage() {
       durationMinutes: Math.max(10, items.length * 2),
       questions: items.map((i) => i.question)
     });
-    navigate('/exam?mode=practice');
+    navigate('/exam-instructions?mode=practice');
   };
 
   return (
@@ -55,7 +55,7 @@ export default function SavedQuestionsPage() {
           title="No saved questions yet"
           description="Bookmark tricky questions during Practice Sets or Exams to build your personal revision deck."
           actionLabel="Explore Practice Sets"
-          onAction={() => navigate('/create-test')}
+          onAction={() => navigate('/practice-sets')}
         />
       ) : (
         <div className="flex" style={{ flexDirection: 'column', gap: 16 }}>

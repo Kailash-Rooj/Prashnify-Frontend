@@ -41,7 +41,7 @@ export default function CreateTestPage() {
       questions: picked,
       marking: { MCQ: { marks: 1, negative: 0.25 }, MSQ: { marks: 2, negative: 0 }, NAT: { marks: 2, negative: 0 } }
     });
-    navigate('/exam?mode=custom');
+    navigate('/exam-instructions?mode=custom');
   };
 
   return (
@@ -151,7 +151,7 @@ export default function CreateTestPage() {
               <div className="flex-between text-sm"><span className="text-muted">Marking Scheme</span><span className="text-xs text-secondary">MCQ +1/-0.25 · MSQ +2/0 · NAT +2/0</span></div>
             </div>
             <div className="alert alert-info mt-lg text-xs">
-              Want scheduled national mocks with All-India Rank? Explore <Link to="/test-series" className="text-primary font-semibold">Test Series</Link>.
+              Want learning mode with instant Check Answer and pause? Use <Link to="/practice-sets" className="text-primary font-semibold">Practice Sets</Link>.
             </div>
           </div>
         </div>

@@ -115,11 +115,14 @@ export default function LoginPage() {
             <button type="button" className="btn btn-secondary btn-sm" onClick={() => quickEnterPortal('mentor', '/mentor/dashboard')}>
               <GraduationCap size={14} /> Mentor
             </button>
+            <button type="button" className="btn btn-secondary btn-sm" onClick={() => quickEnterPortal('admin', '/admin/dashboard')}>
+              <Shield size={14} /> Admin
+            </button>
           </div>
         </div>
 
         <p className="text-xs text-muted mt-md" style={{ textAlign: 'center' }}>
-          By continuing, you agree to use the Prashnify learning platform responsibly.
+          By continuing you agree to our <Link to="/legal?tab=terms" className="text-primary">Terms</Link> and <Link to="/legal?tab=privacy" className="text-primary">Privacy Policy</Link>.
         </p>
       </div>
     </div>

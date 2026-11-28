@@ -43,7 +43,7 @@ export default function PyqsPage() {
       durationMinutes: paper.duration,
       questions: picked
     });
-    navigate('/exam?mode=custom');
+    navigate('/exam-instructions?mode=custom');
   };
 
   return (
@@ -115,7 +115,7 @@ export default function PyqsPage() {
                       durationMinutes: 20,
                       questions: questions.filter((x) => x.topic === q.topic).slice(0, 15)
                     });
-                    navigate('/exam?mode=practice');
+                    navigate('/exam-instructions?mode=practice');
                   }}
                 >
                   Practice Topic PYQs

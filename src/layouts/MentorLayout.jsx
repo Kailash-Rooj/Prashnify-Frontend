@@ -8,6 +8,7 @@ import {
   LayoutDashboard,
   Menu,
   Moon,
+  Shield,
   Sun,
   Users,
   X
@@ -53,6 +54,10 @@ export default function MentorLayout({ children }) {
           <Link to="/dashboard" className="sidebar-link" onClick={onClick}>
             <ArrowLeft size={17} />
             <span>Student App</span>
+          </Link>
+          <Link to="/admin/dashboard" className="sidebar-link" onClick={onClick}>
+            <Shield size={17} />
+            <span>Admin Panel</span>
           </Link>
         </div>
       </div>

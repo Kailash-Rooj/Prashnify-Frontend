@@ -11,6 +11,7 @@ import {
   INITIAL_PAYOUTS,
   INITIAL_PENDING_MENTORS,
   INITIAL_PLANS,
+  INITIAL_PRACTICE_SETS,
   INITIAL_REFUNDS,
   INITIAL_STUDENTS_ADMIN,
   INITIAL_SUPPORT_TICKETS,
@@ -33,7 +34,7 @@ export function AppProvider({ children }) {
   const [user, setUser] = useState(() =>
     loadState('prashnify_user', {
       isAuthenticated: true,
-      role: 'student',
+      role: 'student', // 'student' | 'mentor' | 'admin'
       name: 'Aarav Sharma',
       email: 'aarav.sharma@student.in',
       phone: '+91 98301 44210',
@@ -50,6 +51,7 @@ export function AppProvider({ children }) {
   );
 
   const [questions, setQuestions] = useState(() => loadState('prashnify_questions', INITIAL_QUESTION_BANK));
+  const [practiceSets, setPracticeSets] = useState(() => loadState('prashnify_practice_sets', INITIAL_PRACTICE_SETS));
   const [testSeries, setTestSeries] = useState(() => loadState('prashnify_test_series', INITIAL_TEST_SERIES));
   const [testHistory, setTestHistory] = useState(() => loadState('prashnify_test_history', INITIAL_TEST_HISTORY));
   const [savedQuestions, setSavedQuestions] = useState(() =>
@@ -59,7 +61,6 @@ export function AppProvider({ children }) {
       { questionId: 'BIO-001', note: 'Competitive inhibitor -> Km up, Vmax same.' }
     ])
   );
-  
   const [mentors, setMentors] = useState(() => loadState('prashnify_mentors', INITIAL_MENTORS));
   const [groupBatches, setGroupBatches] = useState(() => loadState('prashnify_groups', INITIAL_GROUP_BATCHES));
   const [mentorRequests, setMentorRequests] = useState(() => loadState('prashnify_mentor_requests', INITIAL_MENTOR_REQUESTS));
@@ -83,6 +84,7 @@ export function AppProvider({ children }) {
 
   useEffect(() => { localStorage.setItem('prashnify_user', JSON.stringify(user)); }, [user]);
   useEffect(() => { localStorage.setItem('prashnify_questions', JSON.stringify(questions)); }, [questions]);
+  useEffect(() => { localStorage.setItem('prashnify_practice_sets', JSON.stringify(practiceSets)); }, [practiceSets]);
   useEffect(() => { localStorage.setItem('prashnify_test_series', JSON.stringify(testSeries)); }, [testSeries]);
   useEffect(() => { localStorage.setItem('prashnify_test_history', JSON.stringify(testHistory)); }, [testHistory]);
   useEffect(() => { localStorage.setItem('prashnify_saved_questions', JSON.stringify(savedQuestions)); }, [savedQuestions]);
@@ -238,6 +240,7 @@ export function AppProvider({ children }) {
       value={{
         user, setUser,
         questions, setQuestions,
+        practiceSets, setPracticeSets,
         testSeries, setTestSeries,
         testHistory, setTestHistory,
         savedQuestions, setSavedQuestions,

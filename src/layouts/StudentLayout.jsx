@@ -37,6 +37,7 @@ const STUDENT_SECTIONS = [
     items: [
       { to: '/dashboard', label: 'Dashboard', icon: Home },
       { to: '/create-test', label: 'Create Test', icon: FilePlus2 },
+      { to: '/practice-sets', label: 'Practice Sets', icon: Layers },
       { to: '/test-series', label: 'Test Series', icon: FileCheck2 },
       { to: '/pyqs', label: 'PYQs', icon: BookOpen },
       { to: '/mentorship', label: 'Mentorship', icon: Users }
@@ -56,16 +57,23 @@ const STUDENT_SECTIONS = [
   {
     label: 'Community',
     items: [
+      { to: '/blogs', label: 'Blogs', icon: Newspaper },
+      { to: '/help', label: 'Help & FAQ', icon: HelpCircle }
     ]
   },
   {
     label: 'Join Prashnify',
     items: [
+      { to: '/refer-earn', label: 'Refer & Earn', icon: Gift },
+      { to: '/campus-ambassador', label: 'Campus Ambassador', icon: Award }
     ]
   },
   {
     label: 'Account',
     items: [
+      { to: '/profile', label: 'Profile', icon: User },
+      { to: '/notifications', label: 'Notifications', icon: Bell },
+      { to: '/settings', label: 'Settings', icon: Settings },
       { to: '/choose-exam', label: 'Switch Exam', icon: Compass }
     ]
   }
@@ -113,6 +121,10 @@ export default function StudentLayout({ children }) {
             <GraduationCap size={17} />
             <span>Mentor Dashboard</span>
           </Link>
+          <Link to="/admin/dashboard" className="sidebar-link" onClick={onLinkClick}>
+            <Shield size={17} />
+            <span>Admin Panel</span>
+          </Link>
         </div>
       </div>
     </div>
@@ -149,7 +161,7 @@ export default function StudentLayout({ children }) {
               {resolvedTheme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
             </button>
 
-            <Link to="/dashboard" className="btn btn-ghost btn-icon" style={{ position: 'relative' }} aria-label="Notifications">
+            <Link to="/notifications" className="btn btn-ghost btn-icon" style={{ position: 'relative' }} aria-label="Notifications">
               <Bell size={18} />
               {unreadCount > 0 && (
                 <span
@@ -174,7 +186,7 @@ export default function StudentLayout({ children }) {
               )}
             </Link>
 
-            <Link to="/dashboard" className="flex gap-sm" style={{ alignItems: 'center' }}>
+            <Link to="/profile" className="flex gap-sm" style={{ alignItems: 'center' }}>
               <div className="avatar">
                 {user.name.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase()}
               </div>
