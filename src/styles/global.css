@@ -14,7 +14,8 @@ body {
   font-size: 15px;
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
+  overflow-x: clip;
+  max-width: 100%;
 }
 
 a {
@@ -40,10 +41,12 @@ h1, h2, h3, h4, h5, h6 {
   font-weight: 700;
   letter-spacing: -0.02em;
   color: var(--text);
+  overflow-wrap: break-word;
 }
 
 p {
   margin: 0;
+  overflow-wrap: break-word;
 }
 
 ul, ol {
@@ -56,6 +59,7 @@ ul, ol {
   display: flex;
   min-height: 100vh;
   background: var(--bg);
+  max-width: 100%;
 }
 
 .app-sidebar {
@@ -85,14 +89,29 @@ ul, ol {
   position: sticky;
   top: 0;
   z-index: 30;
-  height: var(--topbar-height);
+  min-height: var(--topbar-height);
   background: var(--bg-elevated);
   border-bottom: 1px solid var(--border);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 28px;
-  gap: 16px;
+  padding: 8px 28px;
+  gap: 12px;
+}
+
+.topbar-badges {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
 }
 
 .app-content {
@@ -101,6 +120,7 @@ ul, ol {
   max-width: 1360px;
   width: 100%;
   margin: 0 auto;
+  min-width: 0;
 }
 
 /* Public Shell */
@@ -109,6 +129,7 @@ ul, ol {
   display: flex;
   flex-direction: column;
   background: var(--bg);
+  max-width: 100%;
 }
 
 .public-header {
@@ -123,11 +144,18 @@ ul, ol {
   max-width: 1240px;
   margin: 0 auto;
   padding: 0 24px;
-  height: 70px;
+  min-height: 70px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
+  gap: 16px;
+}
+
+.public-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
 }
 
 .public-nav {
@@ -148,6 +176,58 @@ ul, ol {
   color: var(--text);
 }
 
+.public-mobile-toggle {
+  display: none;
+}
+
+.public-mobile-menu {
+  display: none;
+  border-top: 1px solid var(--border);
+  background: var(--bg-elevated);
+  padding: 10px 16px 14px;
+}
+
+.public-mobile-menu.open {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.public-mobile-menu a {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.public-mobile-menu a:hover,
+.public-mobile-menu a.active {
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.public-hero {
+  padding: 72px 0 56px;
+  border-bottom: 1px solid var(--border);
+}
+
+.public-section {
+  padding: 56px 0;
+}
+
+.public-section-alt {
+  padding: 52px 0;
+  background: var(--bg-elevated);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+.public-page-wrap {
+  padding: 52px 24px;
+}
+
 .container {
   max-width: 1200px;
   margin: 0 auto;
@@ -164,6 +244,11 @@ ul, ol {
 .grid {
   display: grid;
   gap: 20px;
+}
+
+.grid > *,
+.grid-sidebar-split > * {
+  min-width: 0;
 }
 
 .grid-2 {
@@ -247,16 +332,30 @@ ul, ol {
   }
   .app-main {
     margin-left: 0;
-    padding-bottom: calc(var(--bottom-nav-height) + 12px);
+    padding-bottom: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px) + 12px);
   }
   .app-topbar {
-    padding: 0 16px;
+    padding: 8px 16px;
   }
   .app-content {
     padding: 18px 16px;
   }
+  .public-header-inner {
+    padding: 8px 16px;
+    min-height: 60px;
+    gap: 10px;
+  }
   .public-nav {
     display: none;
+  }
+  .public-mobile-toggle {
+    display: inline-flex;
+  }
+  .container {
+    padding: 0 16px;
+  }
+  .public-page-wrap {
+    padding: 36px 16px;
   }
   .grid-2,
   .grid-3,
@@ -269,12 +368,93 @@ ul, ol {
     left: 0;
     right: 0;
     bottom: 0;
-    height: var(--bottom-nav-height);
+    height: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px));
     background: var(--sidebar-bg);
     border-top: 1px solid var(--border);
     z-index: 45;
     align-items: center;
     justify-content: space-around;
-    padding: 0 6px;
+    padding: 0 4px env(safe-area-inset-bottom, 0px);
+  }
+}
+
+/* Small Phones (iPhone SE 375px, Samsung Galaxy A55 360px-412px) */
+@media (max-width: 540px) {
+  html,
+  body {
+    font-size: 14px;
+  }
+  .container {
+    padding: 0 14px;
+  }
+  .app-topbar {
+    padding: 8px 12px;
+    gap: 8px;
+    min-height: 56px;
+  }
+  .topbar-user-meta {
+    display: none;
+  }
+  .app-content {
+    padding: 14px 12px;
+  }
+  .public-header-inner {
+    padding: 8px 12px;
+    gap: 8px;
+    min-height: 56px;
+  }
+  .public-header-actions {
+    gap: 6px;
+  }
+  .public-header-actions .btn-sm {
+    padding: 6px 10px;
+    font-size: 12px;
+  }
+  .public-hero {
+    padding: 36px 0 32px;
+  }
+  .public-section,
+  .public-section-alt {
+    padding: 36px 0;
+  }
+  .public-page-wrap {
+    padding: 24px 14px;
+  }
+  .grid {
+    gap: 14px;
+  }
+  .grid-sidebar-split {
+    gap: 16px;
+  }
+  .gap-lg {
+    gap: 14px;
+  }
+  .flex-between {
+    gap: 8px;
+  }
+  .mobile-nav-item {
+    padding: 6px 4px;
+    font-size: 10px;
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+@media (max-width: 390px) {
+  .public-header-inner .brand-logo {
+    gap: 7px;
+    font-size: 16px;
+  }
+  .public-header-inner .brand-mark {
+    width: 30px;
+    height: 30px;
+    font-size: 14px;
+  }
+  .public-header-actions .btn-sm {
+    padding: 5px 8px;
+    font-size: 11.5px;
+  }
+  .topbar-plan-badge {
+    display: none;
   }
 }
