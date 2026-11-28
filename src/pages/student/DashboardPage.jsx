@@ -47,7 +47,7 @@ export default function DashboardPage() {
         </div>
         <div className="flex gap-sm flex-wrap">
           <Link to="/create-test" className="btn btn-primary"><FilePlus2 size={16} /> Create Test</Link>
-          <Link to="/test-series" className="btn btn-secondary"><Layers size={16} /> Test Series</Link>
+          <Link to="/practice-sets" className="btn btn-secondary"><Layers size={16} /> Practice Sets</Link>
         </div>
       </div>
 
@@ -63,9 +63,9 @@ export default function DashboardPage() {
       <div className="grid grid-4 mb-lg">
         {[
           { title: 'Start Full Mock 8', desc: '60 Qs · Live National Window', to: '/test-series', icon: Calendar },
-          { title: 'Create Custom Test', desc: 'Pick subject & difficulty', to: '/create-test', icon: Layers },
+          { title: 'DNA Replication Set', desc: '50 Qs · Learning Mode', to: '/practice-sets', icon: Layers },
           { title: 'Solve PYQs', desc: '2020–2025 Papers', to: '/pyqs', icon: BookOpen },
-          { title: 'Weak Topics Drill', desc: 'Target low-accuracy areas', to: '/weak-topics', icon: Target }
+          { title: 'Book a Mentor', desc: '₹299/hr 1-on-1 · ₹99/hr Group', to: '/mentorship', icon: Users }
         ].map((item) => {
           const Icon = item.icon;
           return (
@@ -127,7 +127,7 @@ export default function DashboardPage() {
                   <button
                     type="button"
                     className="btn btn-primary btn-sm mt-sm"
-                    onClick={() => navigate(`/exam?mode=series&seriesId=${t.seriesId}&testId=${t.id}`)}
+                    onClick={() => navigate(`/exam-instructions?mode=series&seriesId=${t.seriesId}&testId=${t.id}`)}
                   >
                     Enter Live Test
                   </button>

@@ -31,7 +31,7 @@ export default function PublicLayout({ children }) {
               title="Toggle theme"
               aria-label="Toggle theme"
             >
-              {resolvedTheme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
+              {resolvedTheme === 'dark' ? <Sun size={20} /> : <Moon size={18} />}
             </button>
             <Link to="/login" className="btn btn-outline btn-sm">Log in</Link>
             <Link to="/dashboard" className="btn btn-primary btn-sm">Student App</Link>

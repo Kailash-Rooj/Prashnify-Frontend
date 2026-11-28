@@ -33,7 +33,7 @@ export default function SubtopicsPage() {
       questions: finalQs,
       marking: { MCQ: { marks: 1, negative: 0.25 }, MSQ: { marks: 2, negative: 0 }, NAT: { marks: 2, negative: 0 } }
     });
-    navigate('/exam?mode=custom');
+    navigate('/exam-instructions?mode=custom');
   };
 
   return (
