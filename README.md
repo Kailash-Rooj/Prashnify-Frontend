@@ -1,23 +1,38 @@
-# Prashnify Frontend — Phases 0 to 3
+# Prashnify — Complete Frontend Application
 
-**Phase 0 (shared theme, layouts, components, styles)** and **Phases 1–3 (Pages 1–19)** from `Prashnify_Page_Build_Order.pdf`, preserving all original styling and theme variables unchanged.
+Complete 48-page React + Vite frontend for **Prashnify**, an EdTech examination preparation, All-India Test Series, and Mentorship platform built according to `Prashnify_Page_Build_Order.pdf`.
 
-## Included Scope
+## Tech Stack
+- React 18 (JavaScript — no TypeScript)
+- Vite 5
+- React Router DOM v6
+- Plain CSS (`variables.css`, `global.css`, `components.css`) — no Tailwind CSS
+- Lucide React icons
+- Recharts charts
+- SheetJS (`xlsx`) for Excel/CSV question uploads
+- React Context API + LocalStorage persistence — no Redux
 
-- **Phase 0 (Shared)**: Dark/Light theme (`ThemeContext`), `PublicLayout`, `StudentLayout` (left sidebar + mobile bottom bar & drawer), `variables.css`, `global.css`, `components.css`, common UI components (`StatCard`, `Modal`, `EmptyState`), and mock data.
-- **Phase 1 — Start & Sign-up (Pages 1–6)**: Landing (`/`), Login / Sign up (`/login`), Onboarding (`/onboarding`), Pricing (`/pricing`), Checkout (`/checkout`), Choose Exam (`/choose-exam`).
-- **Phase 2 — Practice (Pages 7–17)**: Dashboard (`/dashboard`), Create Test (`/create-test`), Subtopics (`/subtopics`), Exam Screen (`/exam`), Test History (`/test-history`), Weak Topics (`/weak-topics`), PYQs (`/pyqs`), Saved Questions (`/saved-questions`), Performance (`/performance`), Recommendations (`/recommendations`), Leaderboard (`/leaderboard`).
-- **Phase 3 — Test Series (Pages 18–19)**: Test Series (`/test-series`), Series Result (`/series-result`).
-
-## Run Locally
-
+## Quick Start
 ```bash
 npm install
 npm run dev
 ```
 
-To create a production build:
-
+Build for production:
 ```bash
 npm run build
+npm run preview
 ```
+
+## Application Portals
+- **Public / Onboarding**: `/`, `/login`, `/onboarding`, `/pricing`, `/checkout`, `/choose-exam`
+- **Student App**: `/dashboard`, `/create-test`, `/subtopics`, `/practice-sets`, `/exam-instructions`, `/exam`, `/test-series`, `/series-result`, `/mentorship`, `/mentor-booking`, `/request-status`, `/mentorship-payment`, `/profile`, `/settings`, `/notifications`, `/blogs`, `/refer-earn`, `/campus-ambassador`, `/performance`, `/weak-topics`, `/test-history`, `/pyqs`, `/saved-questions`, `/recommendations`, `/leaderboard`
+- **Mentor Portal**: `/mentor/dashboard`
+- **Admin Panel**: `/admin/dashboard`, `/admin/questions`, `/admin/upload`, `/admin/practice-sets`, `/admin/test-series`, `/admin/blogs`, `/admin/students`, `/admin/mentors`, `/admin/payouts`, `/admin/support`, `/admin/settings`
+- **Support & Reference**: `/help`, `/contact`, `/legal`, `/404`, `/states`
+
+## Key Backend Integration Points (Future Node.js / Express / MongoDB)
+- `src/context/AppContext.jsx` — Central state store ready to replace LocalStorage hooks with REST API calls
+- `src/utils/examUtils.js` — MCQ (+1/-0.25), MSQ (+2/0), NAT (+2/0) scoring logic
+- `src/utils/uploadValidator.js` — 18-column CSV/Excel schema validation
+- `src/data/mockData.js` & `src/data/mockQuestions.js` — Seed data shapes matching future MongoDB collections
