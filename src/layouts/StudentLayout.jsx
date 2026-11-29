@@ -88,14 +88,29 @@ export default function StudentLayout({ children }) {
 
   const renderSidebarNav = (onLinkClick) => (
     <div className="sidebar-sections">
-      <NavLink to="/profile" onClick={onLinkClick} className={({ isActive }) => `sidebar-profile-link ${isActive ? 'active' : ''}`}>
-        <div className="avatar">
-          {user.name.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase()}
-        </div>
-        <div style={{ minWidth: 0, lineHeight: 1.25 }}>
-          <div className="text-sm font-semibold" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{user.name}</div>
-          <div className="text-xs text-muted">View profile</div>
-        </div>
+      <NavLink
+        to="/profile"
+        onClick={onLinkClick}
+        className={({ isActive }) => `sidebar-profile-link ${isActive ? 'active' : ''}`}
+        style={{
+          display: 'flex',
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: '12px',
+          border: '0.5px solid var(--border)',
+          borderRadius: '50px',
+          padding: '10px',
+          marginRight: '9px',
+        }}
+      >
+      <div className="avatar">
+        {user.name.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase()}
+      </div>
+
+      <div style={{ minWidth: 0, lineHeight: 1.25 }}>
+        <div style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}> <b>{user.name}</b> </div>
+        <div className="text-xs text-muted">View profile</div>
+      </div>
       </NavLink>
       {STUDENT_SECTIONS.map((section) => (
         <div key={section.label}>
