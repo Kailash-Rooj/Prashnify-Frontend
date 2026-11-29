@@ -16,11 +16,12 @@ import { useApp } from '../../context/AppContext';
 import { FULL_MOCK_8_QUESTIONS, DNA_REPLICATION_QUESTIONS } from '../../data/mockQuestions';
 import { DEFAULT_MARKING, evaluateExamSubmission, evaluateQuestion, formatTimeMMSS } from '../../utils/examUtils';
 import Modal from '../../components/common/Modal';
+import ScientificCalculator from '../../components/common/ScientificCalculator';
 
 export default function ExamScreenPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { activeExamConfig, questions, savedQuestions, toggleBookmark, recordTestResult, testSeries } = useApp();
+  const { activeExamConfig, questions, savedQuestions, toggleBookmark, recordTestResult, testSeries, scientificCalculatorEnabled } = useApp();
 
   const modeParam = searchParams.get('mode') || activeExamConfig?.mode || 'series';
   const isPracticeMode = modeParam === 'practice';
@@ -259,7 +260,7 @@ export default function ExamScreenPage() {
       {/* Main Body */}
       <div className="exam-body">
         {/* Question Card */}
-        <div className="card flex" style={{ flexDirection: 'column', justifyContent: 'space-between', gap: 20 }}>
+        <div className="card flex exam-question-card" style={{ flexDirection: 'column', justifyContent: 'flex-start', gap: 16 }}>
           {isPracticeMode && isPaused ? (
             <div className="empty-state" style={{ margin: '40px 0' }}>
               <Pause size={30} className="text-primary" />
@@ -404,7 +405,7 @@ export default function ExamScreenPage() {
           )}
 
           {/* Bottom Controls */}
-          <div className="flex-between flex-wrap gap-sm" style={{ borderTop: '1px solid var(--border)', paddingTop: 16 }}>
+          <div className="flex-between flex-wrap gap-sm exam-bottom-controls" style={{ borderTop: '1px solid var(--border)', paddingTop: 14 }}>
             <div className="flex gap-sm flex-wrap">
               <button type="button" className="btn btn-secondary btn-sm" disabled={currentIdx === 0} onClick={() => goToQuestion(currentIdx - 1)}>
                 <ChevronLeft size={15} /> Previous
@@ -431,7 +432,9 @@ export default function ExamScreenPage() {
         </div>
 
         {/* Question Navigation Palette */}
-        <aside className="card" style={{ alignSelf: 'start' }}>
+        <aside className="exam-side-tools" style={{ alignSelf: 'start', display: 'grid', gap: 16 }}>
+          {scientificCalculatorEnabled && <ScientificCalculator />}
+          <div className="card">
           <h3 className="card-title mb-sm">Question Palette</h3>
           <p className="text-xs text-muted mb-md">
             Answered: {answeredCount} / {examQuestions.length} · Marked: {markedCount}
@@ -472,6 +475,7 @@ export default function ExamScreenPage() {
               Simulate Tab Leave Warning ({warnings}/3)
             </button>
           )}
+          </div>
         </aside>
       </div>
 
