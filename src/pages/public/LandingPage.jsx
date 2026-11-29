@@ -13,6 +13,7 @@ import {
   Users
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
+import PricingPlansGrid from '../../components/pricing/PricingPlansGrid';
 
 const FEATURES = [
   { icon: Layers, title: 'Topic Practice Sets', desc: 'Master one topic at a time in learning mode with pause support, instant Check Answer, and full explanations.' },
@@ -167,36 +168,16 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Pricing Preview */}
+      {/* Pricing Preview — shared cards with the Pricing page */}
       <section style={{ padding: '60px 0' }}>
         <div className="container">
-          <div style={{ textAlign: 'center', marginBottom: 32 }}>
-            <h2 style={{ fontSize: 28 }}>Simple, transparent plans</h2>
-            <p className="text-secondary mt-sm">Choose 1, 6, or 12 months. Switch exams or upgrade anytime.</p>
+          <div className="pricing-heading">
+            <h2 className="pricing-title">Simple, transparent plans</h2>
+            <p className="text-secondary mt-sm">Choose a plan for 1, 6, or 12 months. Start free and upgrade anytime.</p>
           </div>
-          <div className="grid grid-3">
-            {plans.map((plan) => (
-              <div key={plan.id} className="card" style={plan.months === 6 ? { borderColor: 'var(--primary)' } : undefined}>
-                <div className="flex-between mb-sm">
-                  <span className="font-bold">{plan.name}</span>
-                  <span className="badge badge-primary">{plan.badge}</span>
-                </div>
-                <div style={{ fontSize: 32, fontWeight: 800, margin: '12px 0' }}>
-                  ₹{plan.price} <span className="text-sm text-muted" style={{ fontWeight: 500, textDecoration: 'line-through' }}>₹{plan.originalPrice}</span>
-                </div>
-                <div className="flex" style={{ flexDirection: 'column', gap: 8, marginBottom: 20 }}>
-                  {plan.features.map((feat) => (
-                    <div key={feat} className="text-sm text-secondary flex gap-sm" style={{ alignItems: 'center' }}>
-                      <CheckCircle2 size={15} className="text-success" />
-                      <span>{feat}</span>
-                    </div>
-                  ))}
-                </div>
-                <Link to={`/checkout?plan=${plan.id}`} className={`btn ${plan.months === 6 ? 'btn-primary' : 'btn-secondary'}`} style={{ width: '100%' }}>
-                  Choose {plan.months} {plan.months === 1 ? 'Month' : 'Months'}
-                </Link>
-              </div>
-            ))}
+          <PricingPlansGrid plans={plans} showMentorshipNote={false} />
+          <div className="flex-center mt-lg">
+            <Link to="/pricing" className="btn btn-outline">View all plan details</Link>
           </div>
         </div>
       </section>
