@@ -612,3 +612,38 @@ export const FAQ_CATEGORIES = [
     ]
   }
 ];
+
+// Codes a student can type into "Referral & Coupons" to claim a reward.
+//  type 'wallet'  -> credits `value` rupees into the wallet
+//  type 'coupon'  -> adds a checkout coupon (discountType + value) to the student's coupon list
+export const REDEEM_CODES = [
+  { code: 'WELCOME50', type: 'wallet', value: 50, description: 'Welcome bonus', active: true, expiresOn: '2027-12-31', maxUses: 5000, uses: 1240 },
+  { code: 'GATB2027', type: 'wallet', value: 100, description: 'GAT-B 2027 aspirant bonus', active: true, expiresOn: '2027-06-30', maxUses: 2000, uses: 611 },
+  { code: 'STUDYMORE', type: 'coupon', discountType: 'percent', value: 25, description: '25% off any plan', active: true, expiresOn: '2027-03-31', maxUses: 1000, uses: 402 },
+  { code: 'FLAT200', type: 'coupon', discountType: 'flat', value: 200, description: '₹200 off any plan', active: true, expiresOn: '2027-03-31', maxUses: 500, uses: 188 },
+  { code: 'OLDDEAL10', type: 'wallet', value: 10, description: 'Expired promo', active: true, expiresOn: '2024-01-01', maxUses: 100, uses: 100 }
+];
+
+// Reward when a referral code is claimed: the friend who claims it and the owner of the code
+export const REFERRAL_REWARD = { referrer: 100, referee: 50 };
+
+// Other students' referral codes (a backend would look these up)
+export const KNOWN_REFERRAL_CODES = {
+  'RIYA-PRASH11': 'Riya Chakraborty',
+  'SOUMYA-PRASH08': 'Soumya Bose',
+  'ARJUN-PRASH42': 'Arjun Mehta'
+};
+
+export const INITIAL_WALLET = {
+  balance: 250,
+  transactions: [
+    { id: 'txn-1', type: 'credit', amount: 150, label: 'Referral reward · Riya Chakraborty subscribed', date: '2026-11-04' },
+    { id: 'txn-2', type: 'credit', amount: 100, label: 'Referral reward · Ankit Mukherjee subscribed', date: '2026-11-11' }
+  ]
+};
+
+export const INITIAL_REFERRALS = [
+  { id: 'ref-1', name: 'Riya Chakraborty', status: 'Joined', reward: 150, date: '2026-11-04' },
+  { id: 'ref-2', name: 'Ankit Mukherjee', status: 'Joined', reward: 100, date: '2026-11-11' },
+  { id: 'ref-3', name: 'Sohini Das', status: 'Pending', reward: 0, date: '2026-11-16' }
+];

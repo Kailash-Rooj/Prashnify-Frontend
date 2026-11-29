@@ -1,5 +1,5 @@
 import React from 'react';
-import { Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes } from 'react-router-dom';
 
 import PublicLayout from '../layouts/PublicLayout';
 import StudentLayout from '../layouts/StudentLayout';
@@ -43,7 +43,7 @@ import ProfilePage from '../pages/student/ProfilePage';
 import SettingsPage from '../pages/student/SettingsPage';
 import NotificationsPage from '../pages/student/NotificationsPage';
 import BlogsPage from '../pages/student/BlogsPage';
-import ReferEarnPage from '../pages/student/ReferEarnPage';
+import ReferralCoupons from '../pages/student/Referral&Coupons';
 import CampusAmbassadorPage from '../pages/student/CampusAmbassadorPage';
 
 // Phase 6: Exam Board & Practice Sets (Pages 31–32)
@@ -116,7 +116,9 @@ export default function AppRoutes() {
         <Route path="/settings" element={<SettingsPage />} />
         <Route path="/notifications" element={<NotificationsPage />} />
         <Route path="/blogs" element={<BlogsPage />} />
-        <Route path="/refer-earn" element={<ReferEarnPage />} />
+        <Route path="/referral-coupons" element={<ReferralCoupons />} />
+        {/* Old Refer & Earn link now lives inside Referral & Coupons */}
+        <Route path="/refer-earn" element={<Navigate to="/referral-coupons" replace />} />
         <Route path="/campus-ambassador" element={<CampusAmbassadorPage />} />
         <Route path="/practice-sets" element={<PracticeSetsPage />} />
         <Route path="/exam-instructions" element={<ExamInstructionsPage />} />

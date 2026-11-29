@@ -12,11 +12,16 @@ import {
   INITIAL_PENDING_MENTORS,
   INITIAL_PLANS,
   INITIAL_PRACTICE_SETS,
+  INITIAL_REFERRALS,
   INITIAL_REFUNDS,
   INITIAL_STUDENTS_ADMIN,
   INITIAL_SUPPORT_TICKETS,
   INITIAL_TEST_HISTORY,
-  INITIAL_TEST_SERIES
+  INITIAL_TEST_SERIES,
+  INITIAL_WALLET,
+  KNOWN_REFERRAL_CODES,
+  REDEEM_CODES,
+  REFERRAL_REWARD
 } from '../data/mockData';
 
 const AppContext = createContext(null);
@@ -68,6 +73,10 @@ export function AppProvider({ children }) {
   const [blogs, setBlogs] = useState(() => loadState('prashnify_blogs', INITIAL_BLOGS));
   const [plans, setPlans] = useState(() => loadState('prashnify_plans', INITIAL_PLANS));
   const [coupons, setCoupons] = useState(() => loadState('prashnify_coupons', INITIAL_COUPONS));
+  const [wallet, setWallet] = useState(() => loadState('prashnify_wallet', INITIAL_WALLET));
+  const [myCoupons, setMyCoupons] = useState(() => loadState('prashnify_my_coupons', []));
+  const [referrals] = useState(() => loadState('prashnify_referrals', INITIAL_REFERRALS));
+  const [claimedCodes, setClaimedCodes] = useState(() => loadState('prashnify_claimed_codes', []));
   const [studentsAdmin, setStudentsAdmin] = useState(() => loadState('prashnify_students_admin', INITIAL_STUDENTS_ADMIN));
   const [pendingMentors, setPendingMentors] = useState(() => loadState('prashnify_pending_mentors', INITIAL_PENDING_MENTORS));
   const [payouts, setPayouts] = useState(() => loadState('prashnify_payouts', INITIAL_PAYOUTS));
@@ -98,6 +107,9 @@ export function AppProvider({ children }) {
   useEffect(() => { localStorage.setItem('prashnify_blogs', JSON.stringify(blogs)); }, [blogs]);
   useEffect(() => { localStorage.setItem('prashnify_plans', JSON.stringify(plans)); }, [plans]);
   useEffect(() => { localStorage.setItem('prashnify_coupons', JSON.stringify(coupons)); }, [coupons]);
+  useEffect(() => { localStorage.setItem('prashnify_wallet', JSON.stringify(wallet)); }, [wallet]);
+  useEffect(() => { localStorage.setItem('prashnify_my_coupons', JSON.stringify(myCoupons)); }, [myCoupons]);
+  useEffect(() => { localStorage.setItem('prashnify_claimed_codes', JSON.stringify(claimedCodes)); }, [claimedCodes]);
   useEffect(() => { localStorage.setItem('prashnify_students_admin', JSON.stringify(studentsAdmin)); }, [studentsAdmin]);
   useEffect(() => { localStorage.setItem('prashnify_pending_mentors', JSON.stringify(pendingMentors)); }, [pendingMentors]);
   useEffect(() => { localStorage.setItem('prashnify_payouts', JSON.stringify(payouts)); }, [payouts]);
@@ -239,6 +251,73 @@ export function AppProvider({ children }) {
     return newTicket;
   };
 
+  const creditWallet = (amount, label) => {
+    const today = new Date().toISOString().slice(0, 10);
+    setWallet((prev) => ({
+      balance: prev.balance + amount,
+      transactions: [{ id: `txn-${Date.now()}`, type: 'credit', amount, label, date: today }, ...prev.transactions]
+    }));
+  };
+
+  // Spend wallet money (e.g. at checkout). Returns true if the debit succeeded.
+  const debitWallet = (amount, label) => {
+    if (amount <= 0 || amount > wallet.balance) return false;
+    const today = new Date().toISOString().slice(0, 10);
+    setWallet((prev) => ({
+      balance: prev.balance - amount,
+      transactions: [{ id: `txn-${Date.now()}`, type: 'debit', amount, label, date: today }, ...prev.transactions]
+    }));
+    return true;
+  };
+
+  /**
+   * Claim a promo / referral code. Returns { ok, message, kind }.
+   * Rules: each code can be claimed once per student; expired, inactive or
+   * fully-used codes are rejected; you cannot use your own referral code.
+   */
+  const claimCode = (rawCode) => {
+    const code = String(rawCode || '').trim().toUpperCase();
+    if (!code) return { ok: false, message: 'Please enter a code.' };
+    if (claimedCodes.includes(code)) return { ok: false, message: 'You have already claimed this code.' };
+
+    if (code === String(user.referralCode).toUpperCase()) {
+      return { ok: false, message: "You can't use your own referral code." };
+    }
+
+    // Referral code of another student
+    const referrerName = KNOWN_REFERRAL_CODES[code];
+    if (referrerName) {
+      if (claimedCodes.some((c) => KNOWN_REFERRAL_CODES[c])) {
+        return { ok: false, message: 'You have already used a referral code. Only one is allowed per account.' };
+      }
+      creditWallet(REFERRAL_REWARD.referee, `Referral bonus · invited by ${referrerName}`);
+      setClaimedCodes((prev) => [...prev, code]);
+      return { ok: true, kind: 'referral', message: `Referral accepted! ₹${REFERRAL_REWARD.referee} added to your wallet (invited by ${referrerName}).` };
+    }
+
+    const promo = REDEEM_CODES.find((c) => c.code === code);
+    if (!promo || !promo.active) return { ok: false, message: 'Invalid code. Please check and try again.' };
+    if (new Date(promo.expiresOn) < new Date()) return { ok: false, message: 'This code has expired.' };
+    if (promo.uses >= promo.maxUses) return { ok: false, message: 'This code has reached its usage limit.' };
+
+    if (promo.type === 'wallet') {
+      creditWallet(promo.value, `Code ${promo.code} · ${promo.description}`);
+      setClaimedCodes((prev) => [...prev, code]);
+      return { ok: true, kind: 'wallet', message: `₹${promo.value} added to your wallet!` };
+    }
+
+    setMyCoupons((prev) => [
+      { code: promo.code, discountType: promo.discountType, value: promo.value, description: promo.description, expiresOn: promo.expiresOn, active: true, used: false },
+      ...prev
+    ]);
+    setClaimedCodes((prev) => [...prev, code]);
+    return { ok: true, kind: 'coupon', message: `Coupon ${promo.code} saved — ${promo.description}. Apply it at checkout.` };
+  };
+
+  const markCouponUsed = (couponCode) => {
+    setMyCoupons((prev) => prev.map((c) => (c.code === couponCode ? { ...c, used: true } : c)));
+  };
+
   return (
     <AppContext.Provider
       value={{
@@ -255,6 +334,8 @@ export function AppProvider({ children }) {
         blogs, setBlogs,
         plans, setPlans,
         coupons, setCoupons,
+        wallet, myCoupons, referrals,
+        claimCode, creditWallet, debitWallet, markCouponUsed,
         studentsAdmin, setStudentsAdmin,
         pendingMentors, setPendingMentors,
         payouts, setPayouts,

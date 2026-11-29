@@ -26,6 +26,7 @@ import {
   Trophy,
   User,
   Users,
+  Wallet,
   X
 } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
@@ -64,7 +65,7 @@ const STUDENT_SECTIONS = [
   {
     label: 'Join Prashnify',
     items: [
-      { to: '/refer-earn', label: 'Refer & Earn', icon: Gift },
+      { to: '/referral-coupons', label: 'Referral & Coupons', icon: Gift },
       { to: '/campus-ambassador', label: 'Campus Ambassador', icon: Award }
     ]
   },
@@ -79,7 +80,7 @@ const STUDENT_SECTIONS = [
 
 export default function StudentLayout({ children }) {
   const { resolvedTheme, toggleTheme } = useTheme();
-  const { user, notifications } = useApp();
+  const { user, notifications, wallet } = useApp();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const location = useLocation();
 
@@ -155,6 +156,9 @@ export default function StudentLayout({ children }) {
           <div className="flex gap-sm" style={{ alignItems: 'center' }}>
             <span className="badge badge-neutral">Exam: {user.exam}</span>
             <span className="badge badge-success">{user.plan}</span>
+            <Link to="/referral-coupons" className="badge badge-info" title="Wallet balance" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+              <Wallet size={12} /> ₹{wallet.balance}
+            </Link>
           </div>
 
           <div className="flex gap-sm" style={{ alignItems: 'center' }}>

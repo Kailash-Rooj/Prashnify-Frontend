@@ -1,7 +1,9 @@
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { BookOpen, Play, Search } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
+import EmptyState from '../../components/common/EmptyState';
+import { SUBJECTS_WITH_SUBTOPICS } from '../../data/mockData';
 
 const PYQ_PAPERS = [
   { id: 'pyq-gatb-2025', exam: 'GAT-B', year: 2025, title: 'GAT-B 2025 Official Question Paper', count: 60, duration: 90 },
@@ -11,12 +13,49 @@ const PYQ_PAPERS = [
   { id: 'pyq-gate-2024', exam: 'GATE XL', year: 2024, title: 'GATE Life Sciences XL 2024', count: 45, duration: 90 }
 ];
 
-export default function PyqsPage() {
+const DEFAULT_SUBJECTS = SUBJECTS_WITH_SUBTOPICS.map((s) => s.name);
+
+// Accepts ['Immunology', ...] or [{ id, name }, ...]; drops blanks and duplicates.
+function normalizeSubjects(list) {
+  if (!Array.isArray(list)) return [];
+  const names = list
+    .map((s) => (typeof s === 'string' ? s : s?.name))
+    .filter((n) => typeof n === 'string' && n.trim())
+    .map((n) => n.trim());
+  return [...new Set(names)];
+}
+
+/**
+ * @param {Array<string|{name:string}>} [subjects] Subjects to show in the
+ *   topic-wise filter. If omitted or empty, the default subjects are used.
+ */
+export default function PyqsPage({ subjects }) {
   const navigate = useNavigate();
   const { questions, setActiveExamConfig } = useApp();
   const [tab, setTab] = useState('papers'); // 'papers' | 'topic'
   const [examFilter, setExamFilter] = useState('All');
   const [search, setSearch] = useState('');
+  const [subjectFilter, setSubjectFilter] = useState('All Subjects');
+
+  const subjectList = useMemo(() => {
+    const given = normalizeSubjects(subjects);
+    return given.length ? given : DEFAULT_SUBJECTS;
+  }, [subjects]);
+
+  // If the list of subjects changes and the active one disappears, fall back to all
+  useEffect(() => {
+    if (subjectFilter !== 'All Subjects' && !subjectList.includes(subjectFilter)) {
+      setSubjectFilter('All Subjects');
+    }
+  }, [subjectList, subjectFilter]);
+
+  const subjectCounts = useMemo(() => {
+    const counts = {};
+    subjectList.forEach((name) => {
+      counts[name] = questions.filter((q) => q.subject === name || q.topic === name).length;
+    });
+    return counts;
+  }, [subjectList, questions]);
 
   const filteredPapers = PYQ_PAPERS.filter((p) => {
     const examOk = examFilter === 'All' || p.exam === examFilter;
@@ -26,11 +65,15 @@ export default function PyqsPage() {
 
   const filteredQuestions = questions.filter((q) => {
     const examOk = examFilter === 'All' || q.exam === examFilter;
+    const subjectOk =
+      subjectFilter === 'All Subjects'
+        ? subjectList.some((name) => q.subject === name || q.topic === name)
+        : q.subject === subjectFilter || q.topic === subjectFilter;
     const searchOk =
       q.question.toLowerCase().includes(search.toLowerCase()) ||
       q.topic.toLowerCase().includes(search.toLowerCase()) ||
       String(q.year).includes(search);
-    return examOk && searchOk;
+    return examOk && subjectOk && searchOk;
   });
 
   const launchPaper = (paper) => {
@@ -73,6 +116,22 @@ export default function PyqsPage() {
         </div>
       </div>
 
+      {tab === 'topic' && (
+        <div className="flex flex-wrap gap-sm mb-lg" role="group" aria-label="Filter by subject">
+          {['All Subjects', ...subjectList].map((name) => (
+            <button
+              key={name}
+              type="button"
+              className={`btn btn-sm ${subjectFilter === name ? 'btn-primary' : 'btn-outline'}`}
+              onClick={() => setSubjectFilter(name)}
+            >
+              {name}
+              {name !== 'All Subjects' && <span className="text-xs" style={{ opacity: 0.75, marginLeft: 6 }}>{subjectCounts[name]}</span>}
+            </button>
+          ))}
+        </div>
+      )}
+
       {tab === 'papers' ? (
         <div className="grid grid-3">
           {filteredPapers.map((paper) => (
@@ -91,6 +150,13 @@ export default function PyqsPage() {
         </div>
       ) : (
         <div className="flex" style={{ flexDirection: 'column', gap: 14 }}>
+          {filteredQuestions.length === 0 && (
+            <EmptyState
+              icon={BookOpen}
+              title="No PYQs match your filters"
+              description="Try another subject, exam or search term."
+            />
+          )}
           {filteredQuestions.slice(0, 15).map((q) => (
             <div key={q.id} className="card card-compact">
               <div className="flex-between flex-wrap gap-sm mb-sm">
