@@ -6,7 +6,7 @@ import { useApp } from '../../context/AppContext';
 export default function CheckoutPage() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
-  const { plans, coupons, testSeries, setUser, enrollInSeries } = useApp();
+  const { plans, coupons, myCoupons, wallet, debitWallet, markCouponUsed, testSeries, setUser, enrollInSeries } = useApp();
 
   const planId = searchParams.get('plan');
   const seriesId = searchParams.get('series');
@@ -23,6 +23,7 @@ export default function CheckoutPage() {
   const [couponInput, setCouponInput] = useState('');
   const [appliedCoupon, setAppliedCoupon] = useState(null);
   const [couponMsg, setCouponMsg] = useState('');
+  const [useWallet, setUseWallet] = useState(false);
   const [processing, setProcessing] = useState(false);
   const [paid, setPaid] = useState(false);
 
@@ -31,14 +32,18 @@ export default function CheckoutPage() {
       ? Math.round((basePrice * appliedCoupon.value) / 100)
       : Math.min(basePrice, appliedCoupon.value)
     : 0;
-  const finalAmount = Math.max(0, basePrice - discount);
+  const afterCoupon = Math.max(0, basePrice - discount);
+  const walletApplied = useWallet ? Math.min(wallet.balance, afterCoupon) : 0;
+  const finalAmount = afterCoupon - walletApplied;
 
   const handleApplyCoupon = () => {
     const code = couponInput.trim().toUpperCase();
-    const match = coupons.find((c) => c.code.toUpperCase() === code && c.active);
+    // Public coupons + coupons the student claimed on the Referral & Coupons page
+    const claimed = myCoupons.find((c) => c.code.toUpperCase() === code && !c.used && new Date(c.expiresOn) >= new Date());
+    const match = claimed || coupons.find((c) => c.code.toUpperCase() === code && c.active);
     if (!match) {
       setAppliedCoupon(null);
-      setCouponMsg('Invalid or inactive coupon. Try PRASH20 or GATB100.');
+      setCouponMsg('Invalid, used or expired coupon. Try PRASH20 or GATB100.');
       return;
     }
     setAppliedCoupon(match);
@@ -49,6 +54,8 @@ export default function CheckoutPage() {
     e.preventDefault();
     setProcessing(true);
     setTimeout(() => {
+      if (walletApplied > 0) debitWallet(walletApplied, `Paid for ${itemTitle}`);
+      if (appliedCoupon && myCoupons.some((c) => c.code === appliedCoupon.code)) markCouponUsed(appliedCoupon.code);
       setProcessing(false);
       setPaid(true);
       if (selectedSeries) {
@@ -181,6 +188,12 @@ export default function CheckoutPage() {
               <span className="font-semibold">-₹{discount}</span>
             </div>
           )}
+          {walletApplied > 0 && (
+            <div className="flex-between mb-sm text-success">
+              <span className="text-sm">Wallet</span>
+              <span className="font-semibold">-₹{walletApplied}</span>
+            </div>
+          )}
           <div className="flex-between mt-md" style={{ borderTop: '1px solid var(--border)', paddingTop: 14 }}>
             <span className="font-bold">Total Payable</span>
             <span style={{ fontSize: 22, fontWeight: 800 }}>₹{finalAmount}</span>
@@ -199,6 +212,12 @@ export default function CheckoutPage() {
                 <Tag size={15} /> Apply
               </button>
             </div>
+            {wallet.balance > 0 && (
+              <label className="flex gap-sm mt-md text-sm" style={{ alignItems: 'center', cursor: 'pointer' }}>
+                <input type="checkbox" checked={useWallet} onChange={(e) => setUseWallet(e.target.checked)} />
+                Use wallet balance (₹{wallet.balance} available)
+              </label>
+            )}
             {couponMsg && (
               <p className={`text-xs mt-sm ${appliedCoupon ? 'text-success' : 'text-danger'}`}>{couponMsg}</p>
             )}
