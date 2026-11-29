@@ -75,6 +75,9 @@ export function AppProvider({ children }) {
   const [supportTickets, setSupportTickets] = useState(() => loadState('prashnify_support_tickets', INITIAL_SUPPORT_TICKETS));
   const [exams, setExams] = useState(() => loadState('prashnify_exams', EXAMS_LIST));
   const [activeExamConfig, setActiveExamConfig] = useState(() => loadState('prashnify_active_exam', null));
+  const [scientificCalculatorEnabled, setScientificCalculatorEnabled] = useState(() =>
+    loadState('prashnify_scientific_calculator_enabled', true)
+  );
   const [activityLog, setActivityLog] = useState(() =>
     loadState('prashnify_activity_log', [
       { id: 'log-1', actor: 'Super Admin', action: 'Published Full Mock 8 live window', time: '2026-11-18 10:15 AM' },
@@ -102,6 +105,7 @@ export function AppProvider({ children }) {
   useEffect(() => { localStorage.setItem('prashnify_support_tickets', JSON.stringify(supportTickets)); }, [supportTickets]);
   useEffect(() => { localStorage.setItem('prashnify_exams', JSON.stringify(exams)); }, [exams]);
   useEffect(() => { localStorage.setItem('prashnify_active_exam', JSON.stringify(activeExamConfig)); }, [activeExamConfig]);
+  useEffect(() => { localStorage.setItem('prashnify_scientific_calculator_enabled', JSON.stringify(scientificCalculatorEnabled)); }, [scientificCalculatorEnabled]);
   useEffect(() => { localStorage.setItem('prashnify_activity_log', JSON.stringify(activityLog)); }, [activityLog]);
 
   const addNotification = (notif) => {
@@ -258,6 +262,7 @@ export function AppProvider({ children }) {
         supportTickets, setSupportTickets,
         exams, setExams,
         activeExamConfig, setActiveExamConfig,
+        scientificCalculatorEnabled, setScientificCalculatorEnabled,
         activityLog, logAdminAction,
         addNotification,
         toggleBookmark, updateBookmarkNote,

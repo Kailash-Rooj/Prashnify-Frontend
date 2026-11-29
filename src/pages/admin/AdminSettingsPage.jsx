@@ -10,7 +10,7 @@ const ROLES_MATRIX = [
 ];
 
 export default function AdminSettingsPage() {
-  const { exams, setExams, activityLog, logAdminAction } = useApp();
+  const { exams, setExams, activityLog, logAdminAction, scientificCalculatorEnabled, setScientificCalculatorEnabled } = useApp();
   const [inviteEmail, setInviteEmail] = useState('');
   const [inviteRole, setInviteRole] = useState('Content Manager');
   const [newExam, setNewExam] = useState('');
@@ -69,6 +69,27 @@ export default function AdminSettingsPage() {
               ))}
             </tbody>
           </table>
+        </div>
+      </div>
+
+      <div className="card mb-lg">
+        <h2 className="card-title mb-sm">Test Page Tools</h2>
+        <div className="flex-between flex-wrap gap-md">
+          <div>
+            <div className="font-semibold text-sm">Scientific Calculator</div>
+            <p className="text-xs text-muted">Allow students to use the scientific calculator during practice, custom and test-series exams.</p>
+          </div>
+          <label className="flex gap-sm text-sm" style={{ alignItems: 'center', cursor: 'pointer' }}>
+            <input
+              type="checkbox"
+              checked={scientificCalculatorEnabled}
+              onChange={(e) => {
+                setScientificCalculatorEnabled(e.target.checked);
+                logAdminAction('Super Admin', `${e.target.checked ? 'Enabled' : 'Disabled'} scientific calculator on test pages`);
+              }}
+            />
+            {scientificCalculatorEnabled ? 'Enabled' : 'Disabled'}
+          </label>
         </div>
       </div>
 

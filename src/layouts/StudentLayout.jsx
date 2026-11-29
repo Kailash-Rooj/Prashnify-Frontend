@@ -71,10 +71,8 @@ const STUDENT_SECTIONS = [
   {
     label: 'Account',
     items: [
-      { to: '/profile', label: 'Profile', icon: User },
       { to: '/notifications', label: 'Notifications', icon: Bell },
       { to: '/settings', label: 'Settings', icon: Settings },
-      { to: '/choose-exam', label: 'Switch Exam', icon: Compass }
     ]
   }
 ];
@@ -89,6 +87,15 @@ export default function StudentLayout({ children }) {
 
   const renderSidebarNav = (onLinkClick) => (
     <div className="sidebar-sections">
+      <NavLink to="/profile" onClick={onLinkClick} className={({ isActive }) => `sidebar-profile-link ${isActive ? 'active' : ''}`}>
+        <div className="avatar">
+          {user.name.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase()}
+        </div>
+        <div style={{ minWidth: 0, lineHeight: 1.25 }}>
+          <div className="text-sm font-semibold" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{user.name}</div>
+          <div className="text-xs text-muted">View profile</div>
+        </div>
+      </NavLink>
       {STUDENT_SECTIONS.map((section) => (
         <div key={section.label}>
           <div className="sidebar-section-label">{section.label}</div>
@@ -186,14 +193,8 @@ export default function StudentLayout({ children }) {
               )}
             </Link>
 
-            <Link to="/profile" className="flex gap-sm" style={{ alignItems: 'center' }}>
-              <div className="avatar">
-                {user.name.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase()}
-              </div>
-              <div style={{ lineHeight: 1.2 }}>
-                <div className="text-sm font-semibold">{user.name}</div>
-                <div className="text-xs text-muted">{user.streak}-day streak</div>
-              </div>
+            <Link to="/choose-exam" className="btn btn-secondary btn-sm">
+              <Compass size={15} /> Switch Exam
             </Link>
           </div>
         </header>

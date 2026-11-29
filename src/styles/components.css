@@ -897,3 +897,80 @@
     padding: 28px 16px;
   }
 }
+
+
+/* Scientific calculator and student sidebar profile additions */
+.scientific-calculator { min-width: 0; }
+.calculator-display {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-muted);
+  padding: 12px;
+  text-align: right;
+  overflow: hidden;
+  min-height: 74px;
+}
+.calculator-result {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.calculator-keys {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+  margin-top: 10px;
+}
+.calculator-keys button { min-width: 0; min-height: 36px; }
+.sidebar-profile-link {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 11px 12px;
+  margin: 0 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: var(--text);
+  text-decoration: none;
+  min-width: 0;
+}
+.sidebar-profile-link:hover,
+.sidebar-profile-link.active {
+  background: var(--surface-muted);
+  border-color: var(--primary);
+}
+.exam-side-tools { min-width: 0; }
+@media (max-width: 900px) {
+  .exam-side-tools { grid-column: 1 / -1; }
+}
+
+
+/* Compact exam layout: keep the question card content-height and tools aligned above. */
+.exam-body {
+  align-items: start;
+  gap: 18px;
+  padding: 16px 20px;
+}
+.exam-question-card {
+  align-self: start;
+  height: fit-content;
+  min-height: 0;
+}
+.exam-bottom-controls {
+  margin-top: 18px;
+}
+.exam-side-tools {
+  align-self: start;
+  position: sticky;
+  top: 16px;
+}
+@media (max-width: 900px) {
+  .exam-body {
+    padding: 12px;
+    gap: 14px;
+  }
+  .exam-side-tools {
+    position: static;
+  }
+}
