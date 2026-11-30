@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
+  AlertCircle,
   AlertTriangle,
   Bookmark,
   CheckCircle2,
@@ -13,6 +14,7 @@ import {
   Send
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
+import { QUESTION_REPORT_REASONS } from '../../data/mockData';
 import { FULL_MOCK_8_QUESTIONS, DNA_REPLICATION_QUESTIONS } from '../../data/mockQuestions';
 import { DEFAULT_MARKING, evaluateExamSubmission, evaluateQuestion, formatTimeMMSS } from '../../utils/examUtils';
 import Modal from '../../components/common/Modal';
@@ -21,7 +23,16 @@ import ScientificCalculator from '../../components/common/ScientificCalculator';
 export default function ExamScreenPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { activeExamConfig, questions, savedQuestions, toggleBookmark, recordTestResult, testSeries, scientificCalculatorEnabled } = useApp();
+  const {
+    activeExamConfig,
+    questions,
+    savedQuestions,
+    toggleBookmark,
+    reportQuestion,
+    recordTestResult,
+    testSeries,
+    scientificCalculatorEnabled
+  } = useApp();
 
   const modeParam = searchParams.get('mode') || activeExamConfig?.mode || 'series';
   const isPracticeMode = modeParam === 'practice';
@@ -50,6 +61,11 @@ export default function ExamScreenPage() {
   const [visited, setVisited] = useState({ 0: true });
   const [marked, setMarked] = useState({});
   const [checkedMap, setCheckedMap] = useState({});
+  const [reportedMap, setReportedMap] = useState({});
+  const [reportModal, setReportModal] = useState(false);
+  const [reportReason, setReportReason] = useState(QUESTION_REPORT_REASONS[0]);
+  const [reportComment, setReportComment] = useState('');
+  const [reportNotice, setReportNotice] = useState('');
   const [secondsLeft, setSecondsLeft] = useState(initialSeconds);
   const [isPaused, setIsPaused] = useState(false);
   const [warnings, setWarnings] = useState(0);
@@ -59,6 +75,38 @@ export default function ExamScreenPage() {
 
   const currentQ = examQuestions[currentIdx] || examQuestions[0];
   const isBookmarked = savedQuestions.some((s) => s.questionId === currentQ?.id);
+  const isReported = Boolean(reportedMap[currentQ?.id]);
+
+  useEffect(() => {
+    if (!reportNotice) return undefined;
+    const t = setTimeout(() => setReportNotice(''), 3500);
+    return () => clearTimeout(t);
+  }, [reportNotice]);
+
+  const openReportModal = () => {
+    if (!currentQ || isReported) return;
+    setReportReason(QUESTION_REPORT_REASONS[0]);
+    setReportComment('');
+    setReportModal(true);
+  };
+
+  const handleReportSubmit = (e) => {
+    e.preventDefault();
+    if (!currentQ || isReported) return;
+    reportQuestion({
+      questionId: currentQ.id,
+      questionText: currentQ.question,
+      exam: currentQ.exam || 'GAT-B',
+      topic: currentQ.topic || currentQ.subject || 'General',
+      testTitle: examTitle,
+      mode: modeParam,
+      reason: reportReason,
+      comment: reportComment.trim()
+    });
+    setReportedMap((prev) => ({ ...prev, [currentQ.id]: true }));
+    setReportModal(false);
+    setReportNotice(`Report submitted for Q${currentIdx + 1} (${currentQ.id}). Our content team will review it.`);
+  };
 
   const finalizeSubmit = useCallback(
     (reason = 'manual') => {
@@ -290,8 +338,24 @@ export default function ExamScreenPage() {
                   >
                     <Bookmark size={14} /> {isBookmarked ? 'Saved' : 'Save'}
                   </button>
+                  <button
+                    type="button"
+                    className={`btn btn-sm ${isReported ? 'btn-ghost' : 'btn-secondary'}`}
+                    disabled={isReported}
+                    onClick={openReportModal}
+                    title={isReported ? 'You already reported this question in this attempt' : 'Report an issue with this question'}
+                  >
+                    <AlertCircle size={14} /> {isReported ? 'Reported' : 'Report'}
+                  </button>
                 </div>
               </div>
+
+              {reportNotice && (
+                <div className="alert alert-success mb-md text-sm" style={{ alignItems: 'center' }}>
+                  <CheckCircle2 size={16} style={{ flexShrink: 0 }} />
+                  <span>{reportNotice}</span>
+                </div>
+              )}
 
               <p style={{ fontSize: 17, fontWeight: 500, lineHeight: 1.6 }} className="mb-lg">
                 {currentQ.question}
@@ -435,49 +499,90 @@ export default function ExamScreenPage() {
         <aside className="exam-side-tools" style={{ alignSelf: 'start', display: 'grid', gap: 16 }}>
           {scientificCalculatorEnabled && <ScientificCalculator />}
           <div className="card">
-          <h3 className="card-title mb-sm">Question Palette</h3>
-          <p className="text-xs text-muted mb-md">
-            Answered: {answeredCount} / {examQuestions.length} · Marked: {markedCount}
-          </p>
+            <h3 className="card-title mb-sm">Question Palette</h3>
+            <p className="text-xs text-muted mb-md">
+              Answered: {answeredCount} / {examQuestions.length} · Marked: {markedCount}
+            </p>
 
-          <div className="palette-grid mb-lg" style={{ maxHeight: 340, overflowY: 'auto', padding: 2 }}>
-            {examQuestions.map((q, idx) => (
+            <div className="palette-grid mb-lg" style={{ maxHeight: 340, overflowY: 'auto', padding: 2 }}>
+              {examQuestions.map((q, idx) => (
+                <button
+                  key={q.id}
+                  type="button"
+                  className={`palette-btn ${getPaletteStatus(idx)} ${idx === currentIdx ? 'current' : ''}`}
+                  onClick={() => goToQuestion(idx)}
+                >
+                  {idx + 1}
+                </button>
+              ))}
+            </div>
+
+            <div className="grid grid-2 text-xs text-secondary" style={{ gap: 8 }}>
+              <span className="flex gap-sm" style={{ alignItems: 'center' }}><span style={{ width: 12, height: 12, borderRadius: 3, background: 'var(--palette-answered)' }} /> Answered</span>
+              <span className="flex gap-sm" style={{ alignItems: 'center' }}><span style={{ width: 12, height: 12, borderRadius: 3, background: 'var(--palette-not-answered)' }} /> Not Answered</span>
+              <span className="flex gap-sm" style={{ alignItems: 'center' }}><span style={{ width: 12, height: 12, borderRadius: 3, background: 'var(--palette-marked)' }} /> Marked</span>
+              <span className="flex gap-sm" style={{ alignItems: 'center' }}><span style={{ width: 12, height: 12, borderRadius: 3, background: 'var(--palette-answered-marked)' }} /> Ans &amp; Marked</span>
+            </div>
+
+            {isTestSeriesMode && (
               <button
-                key={q.id}
                 type="button"
-                className={`palette-btn ${getPaletteStatus(idx)} ${idx === currentIdx ? 'current' : ''}`}
-                onClick={() => goToQuestion(idx)}
+                className="btn btn-outline btn-sm mt-lg"
+                style={{ width: '100%' }}
+                onClick={() => {
+                  const next = warnings + 1;
+                  setWarnings(next);
+                  if (next >= 3) finalizeSubmit('window_leave_3_warnings');
+                  else setWarningModal(true);
+                }}
               >
-                {idx + 1}
+                Simulate Tab Leave Warning ({warnings}/3)
               </button>
-            ))}
-          </div>
-
-          <div className="grid grid-2 text-xs text-secondary" style={{ gap: 8 }}>
-            <span className="flex gap-sm" style={{ alignItems: 'center' }}><span style={{ width: 12, height: 12, borderRadius: 3, background: 'var(--palette-answered)' }} /> Answered</span>
-            <span className="flex gap-sm" style={{ alignItems: 'center' }}><span style={{ width: 12, height: 12, borderRadius: 3, background: 'var(--palette-not-answered)' }} /> Not Answered</span>
-            <span className="flex gap-sm" style={{ alignItems: 'center' }}><span style={{ width: 12, height: 12, borderRadius: 3, background: 'var(--palette-marked)' }} /> Marked</span>
-            <span className="flex gap-sm" style={{ alignItems: 'center' }}><span style={{ width: 12, height: 12, borderRadius: 3, background: 'var(--palette-answered-marked)' }} /> Ans &amp; Marked</span>
-          </div>
-
-          {isTestSeriesMode && (
-            <button
-              type="button"
-              className="btn btn-outline btn-sm mt-lg"
-              style={{ width: '100%' }}
-              onClick={() => {
-                const next = warnings + 1;
-                setWarnings(next);
-                if (next >= 3) finalizeSubmit('window_leave_3_warnings');
-                else setWarningModal(true);
-              }}
-            >
-              Simulate Tab Leave Warning ({warnings}/3)
-            </button>
-          )}
+            )}
           </div>
         </aside>
       </div>
+
+      {/* Report Question Modal (timer keeps running) */}
+      <Modal
+        isOpen={reportModal}
+        onClose={() => setReportModal(false)}
+        title={`Report Question · Q ${currentIdx + 1}`}
+        subtitle={`${currentQ?.id} · ${currentQ?.topic || currentQ?.subject || 'General'} (Your exam timer continues running)`}
+        footer={
+          <>
+            <button type="button" className="btn btn-secondary" onClick={() => setReportModal(false)}>Cancel</button>
+            <button type="submit" form="report-question-form" className="btn btn-primary">Submit Report</button>
+          </>
+        }
+      >
+        <form id="report-question-form" onSubmit={handleReportSubmit} className="flex" style={{ flexDirection: 'column', gap: 14 }}>
+          <div className="form-group">
+            <label className="form-label" htmlFor="report-reason">What seems wrong with this question?</label>
+            <select
+              id="report-reason"
+              className="form-select"
+              value={reportReason}
+              onChange={(e) => setReportReason(e.target.value)}
+            >
+              {QUESTION_REPORT_REASONS.map((reason) => (
+                <option key={reason} value={reason}>{reason}</option>
+              ))}
+            </select>
+          </div>
+          <div className="form-group">
+            <label className="form-label" htmlFor="report-comment">Additional Details (Optional)</label>
+            <textarea
+              id="report-comment"
+              className="form-textarea"
+              rows={3}
+              placeholder="Briefly describe the error, typo, or missing detail..."
+              value={reportComment}
+              onChange={(e) => setReportComment(e.target.value)}
+            />
+          </div>
+        </form>
+      </Modal>
 
       {/* Proctoring Warning Modal */}
       <Modal

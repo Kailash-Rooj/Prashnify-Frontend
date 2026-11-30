@@ -23,13 +23,24 @@ const REVENUE_DATA = [
 ];
 
 export default function AdminDashboardPage() {
-  const { questions, studentsAdmin, pendingMentors, supportTickets, groupBatches, refunds, activityLog } = useApp();
+  const {
+    questions,
+    questionReports,
+    studentsAdmin,
+    pendingMentors,
+    supportTickets,
+    groupBatches,
+    refunds,
+    activityLog
+  } = useApp();
 
   const openTickets = supportTickets.filter((t) => t.status !== 'Resolved').length;
+  const openReports = questionReports.filter((r) => r.status === 'Open').length;
   const underfilledGroups = groupBatches.filter((g) => g.joinedStudents < g.minStudents).length;
   const pendingRefunds = refunds.filter((r) => r.status === 'Pending').length;
 
   const attentionItems = [
+    { label: 'Reported Questions', count: openReports, to: '/admin/questions?tab=reported', tone: 'badge-danger' },
     { label: 'Pending Mentor Applications', count: pendingMentors.length, to: '/admin/mentors', tone: 'badge-warning' },
     { label: 'Open Support Tickets', count: openTickets, to: '/admin/support', tone: 'badge-danger' },
     { label: 'Group Batches Below 5 Students', count: underfilledGroups, to: '/admin/payouts', tone: 'badge-info' },
@@ -52,8 +63,8 @@ export default function AdminDashboardPage() {
       <div className="grid grid-4 mb-lg">
         <StatCard label="Monthly Revenue" value="₹1,68,500" meta="+19.5% vs October" icon={IndianRupee} accent="#22C55E" />
         <StatCard label="Registered Students" value={studentsAdmin.length + 14820} meta="3,410 active Pro subscribers" icon={Users} accent="#6C47FF" />
-        <StatCard label="Question Bank" value={questions.length} meta="MCQ, MSQ & NAT verified" icon={Database} accent="#38BDF8" />
-        <StatCard label="Pending Reviews" value={pendingMentors.length + openTickets} meta="Mentors & support queue" icon={LifeBuoy} accent="#F59E0B" />
+        <StatCard label="Question Bank" value={questions.length} meta={`${openReports} open report(s)`} icon={Database} accent="#38BDF8" />
+        <StatCard label="Pending Reviews" value={pendingMentors.length + openTickets + openReports} meta="Mentors, support & reports" icon={LifeBuoy} accent="#F59E0B" />
       </div>
 
       <div className="grid-sidebar-split mb-lg">
