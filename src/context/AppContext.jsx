@@ -12,6 +12,7 @@ import {
   INITIAL_PENDING_MENTORS,
   INITIAL_PLANS,
   INITIAL_PRACTICE_SETS,
+  INITIAL_QUESTION_REPORTS,
   INITIAL_REFERRALS,
   INITIAL_REFUNDS,
   INITIAL_STUDENTS_ADMIN,
@@ -56,6 +57,7 @@ export function AppProvider({ children }) {
   );
 
   const [questions, setQuestions] = useState(() => loadState('prashnify_questions', INITIAL_QUESTION_BANK));
+  const [questionReports, setQuestionReports] = useState(() => loadState('prashnify_question_reports', INITIAL_QUESTION_REPORTS));
   const [practiceSets, setPracticeSets] = useState(() => loadState('prashnify_practice_sets', INITIAL_PRACTICE_SETS));
   const [testSeries, setTestSeries] = useState(() => loadState('prashnify_test_series', INITIAL_TEST_SERIES));
   const [testHistory, setTestHistory] = useState(() => loadState('prashnify_test_history', INITIAL_TEST_HISTORY));
@@ -96,6 +98,7 @@ export function AppProvider({ children }) {
 
   useEffect(() => { localStorage.setItem('prashnify_user', JSON.stringify(user)); }, [user]);
   useEffect(() => { localStorage.setItem('prashnify_questions', JSON.stringify(questions)); }, [questions]);
+  useEffect(() => { localStorage.setItem('prashnify_question_reports', JSON.stringify(questionReports)); }, [questionReports]);
   useEffect(() => { localStorage.setItem('prashnify_practice_sets', JSON.stringify(practiceSets)); }, [practiceSets]);
   useEffect(() => { localStorage.setItem('prashnify_test_series', JSON.stringify(testSeries)); }, [testSeries]);
   useEffect(() => { localStorage.setItem('prashnify_test_history', JSON.stringify(testHistory)); }, [testHistory]);
@@ -146,6 +149,26 @@ export function AppProvider({ children }) {
     setSavedQuestions((prev) =>
       prev.map((item) => (item.questionId === questionId ? { ...item, note } : item))
     );
+  };
+
+  const reportQuestion = (report) => {
+    const newReport = {
+      id: `REP-${Math.floor(1000 + Math.random() * 9000)}`,
+      status: 'Open',
+      reportedBy: user.name,
+      reporterEmail: user.email,
+      createdAt: new Date().toISOString().slice(0, 10),
+      ...report
+    };
+    setQuestionReports((prev) => [newReport, ...prev]);
+    return newReport;
+  };
+
+  const updateQuestionReportStatus = (reportId, status) => {
+    setQuestionReports((prev) =>
+      prev.map((r) => (r.id === reportId ? { ...r, status } : r))
+    );
+    logAdminAction('Content Manager', `Marked question report ${reportId} as ${status}`);
   };
 
   const recordTestResult = (resultObj) => {
@@ -323,6 +346,8 @@ export function AppProvider({ children }) {
       value={{
         user, setUser,
         questions, setQuestions,
+        questionReports, setQuestionReports,
+        reportQuestion, updateQuestionReportStatus,
         practiceSets, setPracticeSets,
         testSeries, setTestSeries,
         testHistory, setTestHistory,

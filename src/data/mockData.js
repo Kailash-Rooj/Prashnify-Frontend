@@ -647,3 +647,46 @@ export const INITIAL_REFERRALS = [
   { id: 'ref-2', name: 'Ankit Mukherjee', status: 'Joined', reward: 100, date: '2026-11-11' },
   { id: 'ref-3', name: 'Sohini Das', status: 'Pending', reward: 0, date: '2026-11-16' }
 ];
+
+export const QUESTION_REPORT_REASONS = [
+  'Wrong Answer Key',
+  'Typo / Unclear Question',
+  'Incorrect or Missing Options',
+  'Wrong Explanation',
+  'Formula / Diagram Issue',
+  'Out of Syllabus',
+  'Other'
+];
+
+export const INITIAL_QUESTION_REPORTS = [
+  {
+    id: 'REP-1001',
+    questionId: 'BIO-001',
+    questionText: 'In competitive enzyme inhibition, how are the apparent Km and Vmax affected?',
+    exam: 'GAT-B',
+    topic: 'Enzyme Kinetics',
+    testTitle: 'Full Mock 8 — National Live Test',
+    mode: 'series',
+    reason: 'Typo / Unclear Question',
+    comment: 'Please specify whether "Km" refers to apparent Km in all four options for consistency.',
+    reportedBy: 'Priya Chatterjee',
+    reporterEmail: 'priya.c@student.in',
+    createdAt: '2026-11-18',
+    status: 'Open'
+  },
+  {
+    id: 'REP-1002',
+    questionId: 'IMM-003',
+    questionText: 'Which of the following statements are CORRECT regarding Type I hypersensitivity reactions?',
+    exam: 'IIT JAM BT',
+    topic: 'Immunology',
+    testTitle: 'Immunology & Genetics Custom Drill',
+    mode: 'custom',
+    reason: 'Wrong Explanation',
+    comment: 'Could the explanation also note why option C belongs to Type IV hypersensitivity?',
+    reportedBy: 'Karan Verma',
+    reporterEmail: 'karan.v@student.in',
+    createdAt: '2026-11-19',
+    status: 'Open'
+  }
+];

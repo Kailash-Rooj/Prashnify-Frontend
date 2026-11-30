@@ -38,10 +38,11 @@ const ADMIN_NAV = [
 
 export default function AdminLayout({ children }) {
   const { resolvedTheme, toggleTheme } = useTheme();
-  const { supportTickets, pendingMentors } = useApp();
+  const { supportTickets, pendingMentors, questionReports } = useApp();
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   const openTickets = supportTickets.filter((t) => t.status !== 'Resolved').length;
+  const openReports = questionReports.filter((r) => r.status === 'Open').length;
 
   const renderLinks = (onClick) => (
     <div className="sidebar-sections">
@@ -59,6 +60,9 @@ export default function AdminLayout({ children }) {
               >
                 <Icon size={17} />
                 <span>{item.label}</span>
+                {item.to === '/admin/questions' && openReports > 0 && (
+                  <span className="sidebar-badge">{openReports}</span>
+                )}
                 {item.to === '/admin/support' && openTickets > 0 && (
                   <span className="sidebar-badge">{openTickets}</span>
                 )}
