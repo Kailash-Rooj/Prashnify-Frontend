@@ -13,7 +13,6 @@ import {
   Moon,
   Newspaper,
   Settings,
-  Shield,
   Sun,
   Upload,
   Users,
@@ -96,7 +95,7 @@ export default function AdminLayout({ children }) {
       <aside className="app-sidebar">
         <div className="sidebar-header">
           <Link to="/admin/dashboard" className="brand-logo">
-            <span className="brand-mark"><Shield size={17} /></span>
+            <span className="brand-mark" role="img" aria-label="Prashnify logo" />
             <span>Prashnify Admin</span>
           </Link>
         </div>
@@ -135,7 +134,7 @@ export default function AdminLayout({ children }) {
           <div className="drawer-panel" style={{ maxWidth: 320, padding: 0 }} onClick={(e) => e.stopPropagation()}>
             <div className="sidebar-header">
               <span className="brand-logo">
-                <span className="brand-mark"><Shield size={16} /></span>
+                <span className="brand-mark" role="img" aria-label="Prashnify logo" />
                 <span>Admin Menu</span>
               </span>
               <button type="button" className="btn btn-ghost btn-icon" onClick={() => setDrawerOpen(false)}>

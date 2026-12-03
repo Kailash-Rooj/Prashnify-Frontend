@@ -6,6 +6,14 @@
   --primary-soft: rgba(108, 71, 255, 0.16);
   --primary-border: rgba(108, 71, 255, 0.38);
 
+  --accent: #F7931E;
+  --accent-hover: #E88400;
+  --accent-text: #FFB566;
+  --accent-soft: rgba(247, 147, 30, 0.16);
+  --teal: #19B5A5;
+  --teal-text: #4FD6C8;
+  --teal-soft: rgba(25, 181, 165, 0.16);
+
   /* Surfaces */
   --bg: #0D0B1A;
   --bg-elevated: #141126;
@@ -60,38 +68,51 @@
 }
 
 [data-theme="light"] {
-  --primary: #6C47FF;
-  --primary-hover: #5832EB;
-  --primary-soft: rgba(108, 71, 255, 0.1);
-  --primary-border: rgba(108, 71, 255, 0.28);
+  /* Prashnify brand palette — navy / orange / teal on white & light blue */
+  --primary: #102D55;
+  --primary-hover: #0B2140;
+  --primary-soft: rgba(16, 45, 85, 0.08);
+  --primary-border: rgba(16, 45, 85, 0.25);
 
-  --bg: #F6F5FB;
+  --accent: #F7931E;
+  --accent-hover: #E88400;
+  --accent-text: #A65700;
+  --accent-soft: #FFF3E3;
+  --teal: #19B5A5;
+  --teal-text: #0C7C71;
+  --teal-soft: #E3F6F4;
+
+  --bg: #F2F6FC;
   --bg-elevated: #FFFFFF;
   --surface: #FFFFFF;
-  --surface-hover: #F1EFFB;
-  --surface-muted: #ECEAF7;
+  --surface-hover: #F7FAFE;
+  --surface-muted: #EEF2F7;
   --sidebar-bg: #FFFFFF;
-  --input-bg: #F8F7FC;
+  --input-bg: #FFFFFF;
 
-  --text: #16122B;
-  --text-secondary: #4D476B;
-  --text-muted: #767094;
+  --text: #172B45;
+  --text-secondary: #4A5F7A;
+  --text-muted: #5A6F8C;
   --text-on-primary: #FFFFFF;
 
-  --border: #E2DFF0;
-  --border-strong: #CCC6E5;
-  --shadow-sm: 0 2px 8px rgba(22, 18, 43, 0.05);
-  --shadow-md: 0 10px 24px rgba(22, 18, 43, 0.08);
-  --shadow-lg: 0 20px 44px rgba(22, 18, 43, 0.12);
+  --border: #E8EDF3;
+  --border-strong: #D5DEEA;
+  --shadow-sm: 0 1px 2px rgba(16, 45, 85, 0.06), 0 4px 14px rgba(16, 45, 85, 0.06);
+  --shadow-md: 0 10px 24px rgba(16, 45, 85, 0.1);
+  --shadow-lg: 0 20px 44px rgba(16, 45, 85, 0.14);
 
-  --success: #16A34A;
-  --success-soft: rgba(22, 163, 74, 0.12);
-  --warning: #D97706;
-  --warning-soft: rgba(217, 119, 6, 0.12);
-  --danger: #DC2626;
-  --danger-soft: rgba(220, 38, 38, 0.11);
-  --info: #0284C7;
-  --info-soft: rgba(2, 132, 199, 0.11);
+  --success: #0C7C71;
+  --success-soft: #E3F6F4;
+  --warning: #A65700;
+  --warning-soft: #FFF3E3;
+  --danger: #9F2A2A;
+  --danger-soft: #FDECEC;
+  --info: #1B4378;
+  --info-soft: rgba(27, 67, 120, 0.1);
 
-  --palette-not-visited: #E2DFF0;
+  --palette-not-visited: #EEF2F7;
+  --palette-not-answered: #E5484D;
+  --palette-answered: #19B5A5;
+  --palette-marked: #F7931E;
+  --palette-answered-marked: #6B4FBB;
 }

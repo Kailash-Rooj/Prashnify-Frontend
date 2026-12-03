@@ -11,7 +11,7 @@ export default function PublicLayout({ children }) {
       <header className="public-header">
         <div className="public-header-inner">
           <Link to="/" className="brand-logo">
-            <span className="brand-mark">P</span>
+            <span className="brand-mark" role="img" aria-label="Prashnify logo" />
             <span>Prashnify</span>
           </Link>
 
@@ -48,9 +48,10 @@ export default function PublicLayout({ children }) {
           <div className="grid grid-4 mb-lg">
             <div>
               <div className="brand-logo mb-sm">
-                <span className="brand-mark">P</span>
+                <span className="brand-mark" role="img" aria-label="Prashnify logo" />
                 <span>Prashnify</span>
               </div>
+              <div className="text-sm font-semibold mb-sm">Where <b style={{ color: 'var(--accent-text)' }}>Practice</b> Turns Into <b style={{ color: 'var(--teal-text)' }}>Rank</b></div>
               <p className="text-sm text-secondary">
                 Focused exam preparation, All-India Test Series, and verified topper mentorship for Life Sciences &amp; Biotech aspirants.
               </p>

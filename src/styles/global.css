@@ -356,9 +356,8 @@ ul, ol {
     gap: 8px;
   }
   .public-header-inner .brand-mark {
-    width: 30px;
+    width: 22px;
     height: 30px;
-    font-size: 14px;
   }
   .public-header-inner .btn-sm {
     padding: 6px 10px;

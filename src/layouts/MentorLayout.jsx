@@ -4,7 +4,6 @@ import {
   ArrowLeft,
   CalendarClock,
   CheckCircle2,
-  GraduationCap,
   LayoutDashboard,
   Menu,
   Moon,
@@ -69,7 +68,7 @@ export default function MentorLayout({ children }) {
       <aside className="app-sidebar">
         <div className="sidebar-header">
           <Link to="/mentor/dashboard" className="brand-logo">
-            <span className="brand-mark"><GraduationCap size={17} /></span>
+            <span className="brand-mark" role="img" aria-label="Prashnify logo" />
             <span>Mentor Portal</span>
           </Link>
         </div>
@@ -103,7 +102,7 @@ export default function MentorLayout({ children }) {
           <div className="drawer-panel" style={{ maxWidth: 320, padding: 0 }} onClick={(e) => e.stopPropagation()}>
             <div className="sidebar-header">
               <span className="brand-logo">
-                <span className="brand-mark"><GraduationCap size={16} /></span>
+                <span className="brand-mark" role="img" aria-label="Prashnify logo" />
                 <span>Mentor Menu</span>
               </span>
               <button type="button" className="btn btn-ghost btn-icon" onClick={() => setDrawerOpen(false)}>
