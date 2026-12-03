@@ -252,7 +252,7 @@ export default function ExamScreenPage() {
       {/* Top Bar */}
       <header className="exam-topbar">
         <div className="flex gap-md" style={{ alignItems: 'center', minWidth: 0 }}>
-          <span className="brand-mark">P</span>
+          <span className="brand-mark" role="img" aria-label="Prashnify logo" />
           <div style={{ minWidth: 0 }}>
             <div className="font-bold text-sm" style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
               {examTitle}

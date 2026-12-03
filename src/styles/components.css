@@ -10,18 +10,33 @@
 }
 
 .brand-mark {
-  width: 34px;
+  width: 24px;
   height: 34px;
-  border-radius: 10px;
-  background: var(--primary);
-  color: #fff;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 800;
-  font-size: 16px;
   flex-shrink: 0;
+  display: inline-block;
+  background: url('/logo-mark.png') center / contain no-repeat;
+  color: transparent;
+  font-size: 0;
+  overflow: hidden;
 }
+
+/* The logo's navy figure needs a light backing on the dark theme */
+[data-theme="dark"] .brand-mark {
+  width: 32px;
+  height: 36px;
+  border-radius: 9px;
+  background: #FFFFFF url('/logo-mark.png') center / auto 28px no-repeat;
+}
+
+[data-theme="light"] .brand-logo { color: var(--primary); }
+
+/* Light theme: orange is the primary call-to-action, navy is structural */
+[data-theme="light"] .btn-primary {
+  background: var(--accent);
+  color: var(--primary);
+  font-weight: 700;
+}
+[data-theme="light"] .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
 
 /* Sidebar Navigation */
 .sidebar-header {

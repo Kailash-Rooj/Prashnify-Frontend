@@ -158,7 +158,7 @@ export default function StudentLayout({ children }) {
       <aside className="app-sidebar">
         <div className="sidebar-header">
           <Link to="/dashboard" className="brand-logo">
-            <span className="brand-mark">P</span>
+            <span className="brand-mark" role="img" aria-label="Prashnify logo" />
             <span>Prashnify</span>
           </Link>
           <span className="badge badge-primary">{user.exam}</span>
@@ -253,7 +253,7 @@ export default function StudentLayout({ children }) {
           <div className="drawer-panel" style={{ maxWidth: 320, padding: 0 }} onClick={(e) => e.stopPropagation()}>
             <div className="sidebar-header">
               <span className="brand-logo">
-                <span className="brand-mark">P</span>
+                <span className="brand-mark" role="img" aria-label="Prashnify logo" />
                 <span>Prashnify Menu</span>
               </span>
               <button type="button" className="btn btn-ghost btn-icon" onClick={() => setDrawerOpen(false)}>
