@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
-  AlertCircle,
   AlertTriangle,
   Bookmark,
   CheckCircle2,
@@ -11,10 +10,17 @@ import {
   Flag,
   Pause,
   Play,
-  Send
+  Send,
+  Calculator,
+  NotebookPen,
+  FileWarning,
+  Volume2,
+  VolumeX,
+  Focus,
+  StickyNote,
+  X
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
-import { QUESTION_REPORT_REASONS } from '../../data/mockData';
 import { FULL_MOCK_8_QUESTIONS, DNA_REPLICATION_QUESTIONS } from '../../data/mockQuestions';
 import { DEFAULT_MARKING, evaluateExamSubmission, evaluateQuestion, formatTimeMMSS } from '../../utils/examUtils';
 import Modal from '../../components/common/Modal';
@@ -23,16 +29,7 @@ import ScientificCalculator from '../../components/common/ScientificCalculator';
 export default function ExamScreenPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const {
-    activeExamConfig,
-    questions,
-    savedQuestions,
-    toggleBookmark,
-    reportQuestion,
-    recordTestResult,
-    testSeries,
-    scientificCalculatorEnabled
-  } = useApp();
+  const { activeExamConfig, questions, savedQuestions, toggleBookmark, recordTestResult, testSeries, scientificCalculatorEnabled } = useApp();
 
   const modeParam = searchParams.get('mode') || activeExamConfig?.mode || 'series';
   const isPracticeMode = modeParam === 'practice';
@@ -61,52 +58,43 @@ export default function ExamScreenPage() {
   const [visited, setVisited] = useState({ 0: true });
   const [marked, setMarked] = useState({});
   const [checkedMap, setCheckedMap] = useState({});
-  const [reportedMap, setReportedMap] = useState({});
-  const [reportModal, setReportModal] = useState(false);
-  const [reportReason, setReportReason] = useState(QUESTION_REPORT_REASONS[0]);
-  const [reportComment, setReportComment] = useState('');
-  const [reportNotice, setReportNotice] = useState('');
+  const [revealedMap, setRevealedMap] = useState({});
   const [secondsLeft, setSecondsLeft] = useState(initialSeconds);
   const [isPaused, setIsPaused] = useState(false);
   const [warnings, setWarnings] = useState(0);
   const [warningModal, setWarningModal] = useState(false);
   const [submitModal, setSubmitModal] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  // Learning tools are intentionally enabled only in Practice Set mode.
+  const [showCalculator, setShowCalculator] = useState(false);
+  const [showNotes, setShowNotes] = useState(false);
+  const [noteText, setNoteText] = useState('');
+  const [focusMode, setFocusMode] = useState(false);
+  const [soundOn, setSoundOn] = useState(() => localStorage.getItem('prashnify:exam-sound') !== 'false');
+  const [showMistakes, setShowMistakes] = useState(false);
+  const [showReport, setShowReport] = useState(false);
+  const [reportCategory, setReportCategory] = useState('Incorrect Answer');
+  const [reportDescription, setReportDescription] = useState('');
+  const [reportMessage, setReportMessage] = useState('');
+  const [mistakes, setMistakes] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('prashnify:practice-mistakes') || '{}'); } catch { return {}; }
+  });
+  const [practiceFeedback, setPracticeFeedback] = useState({});
+
 
   const currentQ = examQuestions[currentIdx] || examQuestions[0];
   const isBookmarked = savedQuestions.some((s) => s.questionId === currentQ?.id);
-  const isReported = Boolean(reportedMap[currentQ?.id]);
-
   useEffect(() => {
-    if (!reportNotice) return undefined;
-    const t = setTimeout(() => setReportNotice(''), 3500);
-    return () => clearTimeout(t);
-  }, [reportNotice]);
+    if (!isPracticeMode || !currentQ) return;
+    try {
+      const notes = JSON.parse(localStorage.getItem('prashnify:practice-notes') || '{}');
+      setNoteText(notes[currentQ.id] || '');
+    } catch { setNoteText(''); }
+  }, [currentQ?.id, isPracticeMode]);
+  useEffect(() => {
+    localStorage.setItem('prashnify:exam-sound', String(soundOn));
+  }, [soundOn, isPracticeMode]);
 
-  const openReportModal = () => {
-    if (!currentQ || isReported) return;
-    setReportReason(QUESTION_REPORT_REASONS[0]);
-    setReportComment('');
-    setReportModal(true);
-  };
-
-  const handleReportSubmit = (e) => {
-    e.preventDefault();
-    if (!currentQ || isReported) return;
-    reportQuestion({
-      questionId: currentQ.id,
-      questionText: currentQ.question,
-      exam: currentQ.exam || 'GAT-B',
-      topic: currentQ.topic || currentQ.subject || 'General',
-      testTitle: examTitle,
-      mode: modeParam,
-      reason: reportReason,
-      comment: reportComment.trim()
-    });
-    setReportedMap((prev) => ({ ...prev, [currentQ.id]: true }));
-    setReportModal(false);
-    setReportNotice(`Report submitted for Q${currentIdx + 1} (${currentQ.id}). Our content team will review it.`);
-  };
 
   const finalizeSubmit = useCallback(
     (reason = 'manual') => {
@@ -192,6 +180,41 @@ export default function ExamScreenPage() {
     return () => document.removeEventListener('visibilitychange', handleVisibility);
   }, [isTestSeriesMode, submitted, finalizeSubmit]);
 
+  const savePracticeNote = (value) => {
+    setNoteText(value);
+    try {
+      const notes = JSON.parse(localStorage.getItem('prashnify:practice-notes') || '{}');
+      if (value.trim()) notes[currentQ.id] = value; else delete notes[currentQ.id];
+      localStorage.setItem('prashnify:practice-notes', JSON.stringify(notes));
+    } catch { /* best-effort local persistence */ }
+  };
+  const submitPracticeReport = () => {
+    if (reportCategory === 'Other' && !reportDescription.trim()) { setReportMessage('Please describe the problem.'); return; }
+    try {
+      const reports = JSON.parse(localStorage.getItem(`prashnify:${isPracticeMode ? 'practice' : 'test'}-reports`) || '[]');
+      if (reports.some((r) => r.questionId === currentQ.id && r.category === reportCategory && r.status !== 'Resolved')) {
+        setReportMessage('You have already reported this issue for this question.'); return;
+      }
+      reports.push({ questionId: currentQ.id, question: currentQ.question, category: reportCategory, description: reportDescription.trim(), status: 'Pending', createdAt: new Date().toISOString() });
+      localStorage.setItem(`prashnify:${isPracticeMode ? 'practice' : 'test'}-reports`, JSON.stringify(reports));
+      setReportMessage('Report saved. Thank you!');
+    } catch { setReportMessage('Unable to save this report in this browser.'); }
+  };
+  const recordPracticeMistake = () => {
+    if (!practiceEval || practiceEval.status === 'correct') return;
+    const updated = { ...mistakes, [currentQ.id]: { questionId: currentQ.id, question: currentQ.question, topic: currentQ.topic, selectedAnswer: answers[currentQ.id], correctAnswer: currentQ.correctAnswer, explanation: currentQ.explanation || '', createdAt: new Date().toISOString() } };
+    setMistakes(updated);
+    localStorage.setItem('prashnify:practice-mistakes', JSON.stringify(updated));
+  };
+  const optionReason = (opt) => {
+    const source = currentQ.optionExplanations || currentQ.incorrectExplanations || currentQ.whyWrong || {};
+    if (Array.isArray(source)) {
+      const found = source.find((item) => item?.key === opt.key || item?.option === opt.key);
+      return found?.explanation || found?.reason || '';
+    }
+    return source[opt.key] || source[opt.key.toLowerCase()] || '';
+  };
+
   const goToQuestion = (idx) => {
     setCurrentIdx(idx);
     setVisited((prev) => ({ ...prev, [idx]: true }));
@@ -199,6 +222,9 @@ export default function ExamScreenPage() {
 
   const handleMcqSelect = (optKey) => {
     setAnswers((prev) => ({ ...prev, [currentQ.id]: optKey }));
+    setRevealedMap((prev) => ({ ...prev, [currentQ.id]: false }));
+    setCheckedMap((prev) => ({ ...prev, [currentQ.id]: false }));
+    playPracticeTone('select');
   };
 
   const handleMsqToggle = (optKey) => {
@@ -207,13 +233,20 @@ export default function ExamScreenPage() {
       const next = curr.includes(optKey) ? curr.filter((k) => k !== optKey) : [...curr, optKey];
       return { ...prev, [currentQ.id]: next };
     });
+    setRevealedMap((prev) => ({ ...prev, [currentQ.id]: false }));
+    setCheckedMap((prev) => ({ ...prev, [currentQ.id]: false }));
+    playPracticeTone('select');
   };
 
   const handleNatChange = (val) => {
     setAnswers((prev) => ({ ...prev, [currentQ.id]: val }));
+    setRevealedMap((prev) => ({ ...prev, [currentQ.id]: false }));
+    setCheckedMap((prev) => ({ ...prev, [currentQ.id]: false }));
   };
 
   const clearResponse = () => {
+    setRevealedMap((prev) => ({ ...prev, [currentQ.id]: false }));
+    setCheckedMap((prev) => ({ ...prev, [currentQ.id]: false }));
     setAnswers((prev) => {
       const next = { ...prev };
       delete next[currentQ.id];
@@ -223,7 +256,66 @@ export default function ExamScreenPage() {
 
   const toggleMark = () => {
     setMarked((prev) => ({ ...prev, [currentIdx]: !prev[currentIdx] }));
+    playPracticeTone('tick');
   };
+  // Short, gentle UI sounds built with Web Audio; no external audio files required.
+  const playPracticeTone = (kind = 'select') => {
+    if (!soundOn) return;
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      const sequences = {
+        // A bright two-part pop-ding for choosing an answer.
+        select: [{ f: 740, t: 0, d: 0.075, v: 0.045 }, { f: 1046.5, t: 0.075, d: 0.12, v: 0.05 }],
+        // Five ascending notes with a light, sparkling finish.
+        correct: [
+          { f: 659.3, t: 0, d: 0.11, v: 0.045 }, { f: 783.99, t: 0.095, d: 0.11, v: 0.045 },
+          { f: 987.77, t: 0.19, d: 0.11, v: 0.045 }, { f: 1174.66, t: 0.285, d: 0.12, v: 0.04 },
+          { f: 1567.98, t: 0.39, d: 0.2, v: 0.035 }
+        ],
+        // Two low, soft notes: encouraging rather than buzzer-like.
+        wrong: [{ f: 392, t: 0, d: 0.16, v: 0.027 }, { f: 329.63, t: 0.17, d: 0.2, v: 0.024 }],
+        // Tiny confirmation tick for review and bookmark actions.
+        tick: [{ f: 1174.66, t: 0, d: 0.045, v: 0.025 }, { f: 1567.98, t: 0.045, d: 0.055, v: 0.022 }]
+      };
+      const notes = sequences[kind] || sequences.select;
+      const start = ctx.currentTime + 0.015;
+      notes.forEach(({ f, t, d, v }) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(f, start + t);
+        gain.gain.setValueAtTime(0.0001, start + t);
+        gain.gain.exponentialRampToValueAtTime(v, start + t + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + t + d);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(start + t); osc.stop(start + t + d + 0.015);
+      });
+      const last = notes.reduce((max, note) => Math.max(max, note.t + note.d), 0);
+      window.setTimeout(() => ctx.close().catch(() => {}), (last + 0.12) * 1000);
+      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+    } catch { /* audio is optional and must never interrupt the exam */ }
+  };
+
+  useEffect(() => {
+    const onKeyDown = (event) => {
+      if (event.target?.matches?.('input, textarea, select') || event.ctrlKey || event.metaKey || event.altKey) return;
+      const key = event.key.toLowerCase();
+      if (key === 'n' && currentIdx < examQuestions.length - 1) goToQuestion(currentIdx + 1);
+      else if (key === 'p' && currentIdx > 0) goToQuestion(currentIdx - 1);
+      else if (['a', 'b', 'c', 'd'].includes(key) && currentQ.questionType === 'MCQ') {
+        const opt = currentQ.options.find((item) => item.key === key.toUpperCase());
+        if (opt) handleMcqSelect(opt.key);
+      } else if (key === 'm') toggleMark();
+      else if (key === 'f') setFocusMode((value) => !value);
+      else if (key === ' ' && isPracticeMode && !showCalculator && !showNotes && !showMistakes && !showReport) { event.preventDefault(); setIsPaused((value) => !value); }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isPracticeMode, currentIdx, currentQ?.id, soundOn, showCalculator, showNotes, showMistakes, showReport]);
+
 
   const getPaletteStatus = (idx) => {
     const q = examQuestions[idx];
@@ -243,12 +335,27 @@ export default function ExamScreenPage() {
   }).length;
 
   const markedCount = Object.values(marked).filter(Boolean).length;
+  const answerRevealed = Boolean(revealedMap[currentQ.id] || (isPracticeMode && checkedMap[currentQ.id]));
+  const revealedEval = answerRevealed ? evaluateQuestion(currentQ, answers[currentQ.id], markingScheme) : null;
   const practiceEval = isPracticeMode && checkedMap[currentQ.id]
     ? evaluateQuestion(currentQ, answers[currentQ.id], markingScheme)
     : null;
+  const correctOptionKeys = String(currentQ.correctAnswer || '').split(',').map((key) => key.trim());
+  const revealCurrentAnswer = () => {
+    const result = evaluateQuestion(currentQ, answers[currentQ.id], markingScheme);
+    setRevealedMap((prev) => ({ ...prev, [currentQ.id]: true }));
+    if (isPracticeMode) setCheckedMap((prev) => ({ ...prev, [currentQ.id]: true }));
+    if (result.status === 'correct') playPracticeTone('correct');
+    else if (result.status === 'incorrect') playPracticeTone('wrong');
+  };
+  useEffect(() => {
+    if (isPracticeMode && practiceEval?.status === 'incorrect') recordPracticeMistake();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isPracticeMode, currentQ?.id, checkedMap[currentQ?.id], practiceEval?.status]);
+
 
   return (
-    <div className="exam-shell">
+    <div className={`exam-shell ${isPracticeMode ? "practice-html-shell" : ""} ${focusMode ? "practice-focus-mode" : ""}`}>
       {/* Top Bar */}
       <header className="exam-topbar">
         <div className="flex gap-md" style={{ alignItems: 'center', minWidth: 0 }}>
@@ -277,6 +384,13 @@ export default function ExamScreenPage() {
               {isPaused ? <><Play size={14} /> Resume</> : <><Pause size={14} /> Pause</>}
             </button>
           )}
+          {scientificCalculatorEnabled && <button type="button" className="btn btn-secondary btn-sm" onClick={() => setShowCalculator((v) => !v)} title="Scientific calculator"><Calculator size={14} /> Calculator</button>}
+          <>
+            <button type="button" className={`btn btn-secondary btn-sm ${focusMode ? 'btn-primary' : ''}`} onClick={() => setFocusMode((v) => !v)} title="Focus mode"><Focus size={14} /> {focusMode ? 'Exit Focus' : 'Focus'}</button>
+            {isPracticeMode && <button type="button" className="btn btn-secondary btn-sm" onClick={() => setShowMistakes(true)} title="Mistake notebook"><NotebookPen size={14} /> Mistakes</button>}
+            <button type="button" className="btn btn-secondary btn-sm" onClick={() => setSoundOn((v) => !v)} title="Sound on/off">{soundOn ? <Volume2 size={14} /> : <VolumeX size={14} />} Sound {soundOn ? 'On' : 'Off'}</button>
+            <button type="button" className="btn btn-secondary btn-sm" onClick={() => { setReportMessage(''); setShowReport(true); }} title="Report an error"><FileWarning size={14} /> Report</button>
+          </>
           <button type="button" className="btn btn-primary btn-sm" onClick={() => setSubmitModal(true)}>
             <Send size={14} /> Submit
           </button>
@@ -305,6 +419,11 @@ export default function ExamScreenPage() {
         </div>
       )}
 
+      <div className="practice-progress-strip">
+        <div className="practice-progress-head"><span>{answeredCount} of {examQuestions.length} answered</span><span>{Math.round((answeredCount / Math.max(1, examQuestions.length)) * 100)}% complete</span></div>
+        <div className="practice-progress-track"><span style={{ width: `${(answeredCount / Math.max(1, examQuestions.length)) * 100}%` }} /></div>
+        <div className="practice-dots">{examQuestions.map((q, i) => <button key={q.id} type="button" title={`Question ${i + 1}`} className={`${i === currentIdx ? 'active' : ''} ${getPaletteStatus(i)}`} onClick={() => goToQuestion(i)} />)}</div>
+      </div>
       {/* Main Body */}
       <div className="exam-body">
         {/* Question Card */}
@@ -334,28 +453,12 @@ export default function ExamScreenPage() {
                   <button
                     type="button"
                     className={`btn btn-sm ${isBookmarked ? 'btn-primary' : 'btn-secondary'}`}
-                    onClick={() => toggleBookmark(currentQ.id)}
+                    onClick={() => { toggleBookmark(currentQ.id); playPracticeTone('tick'); }}
                   >
                     <Bookmark size={14} /> {isBookmarked ? 'Saved' : 'Save'}
                   </button>
-                  <button
-                    type="button"
-                    className={`btn btn-sm ${isReported ? 'btn-ghost' : 'btn-secondary'}`}
-                    disabled={isReported}
-                    onClick={openReportModal}
-                    title={isReported ? 'You already reported this question in this attempt' : 'Report an issue with this question'}
-                  >
-                    <AlertCircle size={14} /> {isReported ? 'Reported' : 'Report'}
-                  </button>
                 </div>
               </div>
-
-              {reportNotice && (
-                <div className="alert alert-success mb-md text-sm" style={{ alignItems: 'center' }}>
-                  <CheckCircle2 size={16} style={{ flexShrink: 0 }} />
-                  <span>{reportNotice}</span>
-                </div>
-              )}
 
               <p style={{ fontSize: 17, fontWeight: 500, lineHeight: 1.6 }} className="mb-lg">
                 {currentQ.question}
@@ -367,8 +470,8 @@ export default function ExamScreenPage() {
                   {currentQ.options.map((opt) => {
                     const selected = answers[currentQ.id] === opt.key;
                     let cls = 'exam-option';
-                    if (practiceEval) {
-                      if (opt.key === currentQ.correctAnswer) cls += ' correct';
+                    if (answerRevealed) {
+                      if (correctOptionKeys.includes(opt.key)) cls += ' correct';
                       else if (selected) cls += ' wrong';
                     } else if (selected) {
                       cls += ' selected';
@@ -399,7 +502,7 @@ export default function ExamScreenPage() {
                       const selected = curr.includes(opt.key);
                       const correctKeys = currentQ.correctAnswer.split(',').map((s) => s.trim());
                       let cls = 'exam-option';
-                      if (practiceEval) {
+                      if (answerRevealed) {
                         if (correctKeys.includes(opt.key)) cls += ' correct';
                         else if (selected) cls += ' wrong';
                       } else if (selected) {
@@ -435,36 +538,53 @@ export default function ExamScreenPage() {
                     className="form-input"
                     placeholder="Type numerical answer (e.g. 38 or 5.97)"
                     value={answers[currentQ.id] || ''}
-                    onChange={(e) => handleNatChange(e.target.value)}
+                    onChange={(e) => { handleNatChange(e.target.value); playPracticeTone(); }}
                   />
                 </div>
               )}
 
-              {/* Practice Mode Instant Check Answer */}
-              {isPracticeMode && (
-                <div className="mt-lg">
-                  <button
-                    type="button"
-                    className="btn btn-secondary btn-sm"
-                    onClick={() => setCheckedMap((prev) => ({ ...prev, [currentQ.id]: true }))}
-                  >
-                    <CheckCircle2 size={15} /> Check Answer &amp; Explanation
-                  </button>
+              {isPracticeMode && <div className="practice-action-row">
+                <button type="button" className="btn btn-secondary btn-sm" onClick={() => setShowNotes((v) => !v)}><StickyNote size={14} /> {showNotes ? 'Hide Notes' : 'Notes'} {noteText.trim() ? '•' : ''}</button>
+                <button type="button" className="btn btn-secondary btn-sm" onClick={() => { setShowReport(true); setReportMessage(''); setReportDescription(''); }}><FileWarning size={14} /> Report error</button>
+              </div>}
+              {isPracticeMode && showNotes && <div className="practice-notes-panel">
+                <label htmlFor="practice-question-note">Your notes for this question</label>
+                <textarea id="practice-question-note" value={noteText} onChange={(e) => savePracticeNote(e.target.value)} placeholder="Write formulas, concepts, or why you got this wrong… (auto-saved)" />
+                <small>{noteText.trim() ? 'Saved in this browser' : 'Notes are saved automatically'}</small>
+              </div>}
+              {/* Answer reveal is a learning aid and is available only in Practice Set mode. */}
+              {isPracticeMode && <div className="mt-lg">
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  onClick={revealCurrentAnswer}
+                  disabled={answerRevealed}
+                >
+                  <CheckCircle2 size={15} /> {answerRevealed ? 'Answer Revealed' : 'Show Answer'}
+                </button>
 
-                  {practiceEval && (
-                    <div className={`alert mt-md ${practiceEval.status === 'correct' ? 'alert-success' : 'alert-warning'}`}>
-                      <div>
-                        <div className="font-bold text-sm mb-sm">
-                          {practiceEval.status === 'correct'
-                            ? `Correct! (+${practiceEval.score} marks)`
-                            : `Correct Answer: ${currentQ.correctAnswer}`}
-                        </div>
-                        <p className="text-sm text-secondary">{currentQ.explanation}</p>
+                {answerRevealed && (
+                  <div className={`alert mt-md ${revealedEval?.status === 'correct' ? 'alert-success' : 'alert-warning'}`}>
+                    <div>
+                      <div className="font-bold text-sm mb-sm">
+                        {revealedEval?.status === 'correct'
+                          ? `Correct! (+${revealedEval.score} marks)`
+                          : `Correct Answer: ${currentQ.correctAnswer}`}
+                      </div>
+                      <p className="text-sm text-secondary">{currentQ.explanation || 'No detailed explanation has been added for this question yet.'}</p>
+                      {revealedEval?.status === 'incorrect' && <div className="practice-wrong-explanations">
+                        <strong>Why was your answer wrong?</strong>
+                        {currentQ.options.filter((opt) => !correctOptionKeys.includes(opt.key) && (Array.isArray(answers[currentQ.id]) ? answers[currentQ.id].includes(opt.key) : opt.key === answers[currentQ.id])).map((opt) => (
+                          <p key={opt.key}><b>{opt.key}. {opt.text}</b> — {optionReason(opt) || (currentQ.questionType === 'MSQ' ? 'This option is not part of the correct answer set.' : 'A question-specific reason for this incorrect option has not been provided yet.')}</p>
+                        ))}
+                      </div>}
+                      <div className="practice-feedback"><span>Was this explanation helpful?</span>
+                        {['Yes', 'Somewhat', 'No'].map((label) => <button key={label} type="button" className={practiceFeedback[currentQ.id] === label ? 'active' : ''} onClick={() => setPracticeFeedback((prev) => ({ ...prev, [currentQ.id]: label }))}>{label}</button>)}
                       </div>
                     </div>
-                  )}
-                </div>
-              )}
+                  </div>
+                )}
+              </div>}
             </div>
           )}
 
@@ -497,93 +617,76 @@ export default function ExamScreenPage() {
 
         {/* Question Navigation Palette */}
         <aside className="exam-side-tools" style={{ alignSelf: 'start', display: 'grid', gap: 16 }}>
-          {scientificCalculatorEnabled && <ScientificCalculator />}
           <div className="card">
-            <h3 className="card-title mb-sm">Question Palette</h3>
-            <p className="text-xs text-muted mb-md">
-              Answered: {answeredCount} / {examQuestions.length} · Marked: {markedCount}
-            </p>
+          <h3 className="card-title mb-sm">Question Palette</h3>
+          <p className="text-xs text-muted mb-md">
+            Answered: {answeredCount} / {examQuestions.length} · Marked: {markedCount}
+          </p>
 
-            <div className="palette-grid mb-lg" style={{ maxHeight: 340, overflowY: 'auto', padding: 2 }}>
-              {examQuestions.map((q, idx) => (
-                <button
-                  key={q.id}
-                  type="button"
-                  className={`palette-btn ${getPaletteStatus(idx)} ${idx === currentIdx ? 'current' : ''}`}
-                  onClick={() => goToQuestion(idx)}
-                >
-                  {idx + 1}
-                </button>
-              ))}
-            </div>
-
-            <div className="grid grid-2 text-xs text-secondary" style={{ gap: 8 }}>
-              <span className="flex gap-sm" style={{ alignItems: 'center' }}><span style={{ width: 12, height: 12, borderRadius: 3, background: 'var(--palette-answered)' }} /> Answered</span>
-              <span className="flex gap-sm" style={{ alignItems: 'center' }}><span style={{ width: 12, height: 12, borderRadius: 3, background: 'var(--palette-not-answered)' }} /> Not Answered</span>
-              <span className="flex gap-sm" style={{ alignItems: 'center' }}><span style={{ width: 12, height: 12, borderRadius: 3, background: 'var(--palette-marked)' }} /> Marked</span>
-              <span className="flex gap-sm" style={{ alignItems: 'center' }}><span style={{ width: 12, height: 12, borderRadius: 3, background: 'var(--palette-answered-marked)' }} /> Ans &amp; Marked</span>
-            </div>
-
-            {isTestSeriesMode && (
+          <div className="palette-grid mb-lg" style={{ maxHeight: 340, overflowY: 'auto', padding: 2 }}>
+            {examQuestions.map((q, idx) => (
               <button
+                key={q.id}
                 type="button"
-                className="btn btn-outline btn-sm mt-lg"
-                style={{ width: '100%' }}
-                onClick={() => {
-                  const next = warnings + 1;
-                  setWarnings(next);
-                  if (next >= 3) finalizeSubmit('window_leave_3_warnings');
-                  else setWarningModal(true);
-                }}
+                className={`palette-btn ${getPaletteStatus(idx)} ${idx === currentIdx ? 'current' : ''}`}
+                onClick={() => goToQuestion(idx)}
               >
-                Simulate Tab Leave Warning ({warnings}/3)
+                {idx + 1}
               </button>
-            )}
+            ))}
+          </div>
+
+          <div className="grid grid-2 text-xs text-secondary" style={{ gap: 8 }}>
+            <span className="flex gap-sm" style={{ alignItems: 'center' }}><span style={{ width: 12, height: 12, borderRadius: 3, background: 'var(--palette-answered)' }} /> Answered</span>
+            <span className="flex gap-sm" style={{ alignItems: 'center' }}><span style={{ width: 12, height: 12, borderRadius: 3, background: 'var(--palette-not-answered)' }} /> Not Answered</span>
+            <span className="flex gap-sm" style={{ alignItems: 'center' }}><span style={{ width: 12, height: 12, borderRadius: 3, background: 'var(--palette-marked)' }} /> Marked</span>
+            <span className="flex gap-sm" style={{ alignItems: 'center' }}><span style={{ width: 12, height: 12, borderRadius: 3, background: 'var(--palette-answered-marked)' }} /> Ans &amp; Marked</span>
+          </div>
+
+          </div>
+
+          <div className="card exam-sidebar-guide">
+            <section className="exam-sidebar-section">
+              <h4 className="exam-sidebar-heading">{isPracticeMode ? 'PRACTICE MODE' : 'TEST MODE'}</h4>
+              <strong>{isPracticeMode ? 'Learning Practice' : 'Timed Test Series'}</strong>
+              <p className="text-xs text-muted mt-sm">{examTitle}</p>
+            </section>
+            <section className="exam-sidebar-section">
+              <h4 className="exam-sidebar-heading">MARKING SCHEME</h4>
+              {Object.entries(markingScheme).filter(([, rule]) => rule && typeof rule === 'object').map(([type, rule]) => (
+                <div className="exam-marking-row" key={type}><span>{type}</span><strong><span className="exam-mark-positive">+{rule.marks ?? rule.positive ?? 0}</span>{' / '}<span className="exam-mark-negative">-{rule.negative ?? 0}</span></strong></div>
+              ))}
+              <div className="exam-marking-row"><span>Skipped</span><strong>0</strong></div>
+            </section>
+            <section className="exam-sidebar-section">
+              <h4 className="exam-sidebar-heading">KEYBOARD SHORTCUTS</h4>
+              <div className="exam-shortcut-row"><span><kbd>A</kbd>–<kbd>D</kbd></span><span>Select option</span></div>
+              <div className="exam-shortcut-row"><span><kbd>N</kbd> / <kbd>P</kbd></span><span>Next / Previous</span></div>
+              <div className="exam-shortcut-row"><span><kbd>M</kbd></span><span>Mark for review</span></div>
+              <div className="exam-shortcut-row"><span><kbd>F</kbd></span><span>Focus mode</span></div>
+              {isPracticeMode && <div className="exam-shortcut-row"><span><kbd>Space</kbd></span><span>Pause / Resume</span></div>}
+            </section>
           </div>
         </aside>
       </div>
 
-      {/* Report Question Modal (timer keeps running) */}
-      <Modal
-        isOpen={reportModal}
-        onClose={() => setReportModal(false)}
-        title={`Report Question · Q ${currentIdx + 1}`}
-        subtitle={`${currentQ?.id} · ${currentQ?.topic || currentQ?.subject || 'General'} (Your exam timer continues running)`}
-        footer={
-          <>
-            <button type="button" className="btn btn-secondary" onClick={() => setReportModal(false)}>Cancel</button>
-            <button type="submit" form="report-question-form" className="btn btn-primary">Submit Report</button>
-          </>
-        }
-      >
-        <form id="report-question-form" onSubmit={handleReportSubmit} className="flex" style={{ flexDirection: 'column', gap: 14 }}>
-          <div className="form-group">
-            <label className="form-label" htmlFor="report-reason">What seems wrong with this question?</label>
-            <select
-              id="report-reason"
-              className="form-select"
-              value={reportReason}
-              onChange={(e) => setReportReason(e.target.value)}
-            >
-              {QUESTION_REPORT_REASONS.map((reason) => (
-                <option key={reason} value={reason}>{reason}</option>
-              ))}
-            </select>
-          </div>
-          <div className="form-group">
-            <label className="form-label" htmlFor="report-comment">Additional Details (Optional)</label>
-            <textarea
-              id="report-comment"
-              className="form-textarea"
-              rows={3}
-              placeholder="Briefly describe the error, typo, or missing detail..."
-              value={reportComment}
-              onChange={(e) => setReportComment(e.target.value)}
-            />
-          </div>
-        </form>
+      {showCalculator && scientificCalculatorEnabled && <div className="practice-calculator-popover">
+        <div className="practice-calculator-head"><strong>Scientific Calculator</strong><button type="button" onClick={() => setShowCalculator(false)} aria-label="Close calculator"><X size={16} /></button></div>
+        <ScientificCalculator />
+      </div>}
+      {isPracticeMode && <Modal isOpen={showMistakes} onClose={() => setShowMistakes(false)} title="Mistake Notebook" subtitle="Incorrect Practice Set answers saved in this browser.">
+        {Object.values(mistakes).length === 0 ? <p className="text-sm text-secondary">No mistakes recorded yet. Check an incorrect answer to add it here.</p> : Object.values(mistakes).map((item) => <div className="practice-mistake-item" key={item.questionId}>
+          <strong>{item.question}</strong><p className="text-xs text-secondary mt-sm">Your answer: {Array.isArray(item.selectedAnswer) ? item.selectedAnswer.join(', ') : item.selectedAnswer || 'Not answered'} · Correct: {item.correctAnswer}</p>
+          {item.explanation && <p className="text-sm text-secondary mt-sm">{item.explanation}</p>}
+          <button type="button" className="btn btn-secondary btn-sm mt-sm" onClick={() => { const idx = examQuestions.findIndex((q) => q.id === item.questionId); if (idx >= 0) goToQuestion(idx); setShowMistakes(false); }}>Review question</button>
+        </div>)}
+      </Modal>}
+      <Modal isOpen={showReport} onClose={() => setShowReport(false)} title="Report an error" subtitle={`Q${currentIdx + 1} · ${currentQ.topic || currentQ.subTopic || 'Question'}`}>
+        <div className="form-group"><label className="form-label">Problem category</label><select className="form-input" value={reportCategory} onChange={(e) => setReportCategory(e.target.value)}>{['Incorrect Question', 'Incorrect Answer', 'Incorrect Explanation/Solution', 'Incorrect Options', 'Typographical or Formatting Error', 'Other'].map((v) => <option key={v}>{v}</option>)}</select></div>
+        <div className="form-group mt-md"><label className="form-label">Description</label><textarea className="form-input" rows={3} value={reportDescription} onChange={(e) => setReportDescription(e.target.value)} placeholder="Describe the problem…" /></div>
+        {reportMessage && <p className="text-sm mt-sm">{reportMessage}</p>}
+        <div className="flex justify-end mt-md"><button type="button" className="btn btn-primary" onClick={submitPracticeReport}>Submit report</button></div>
       </Modal>
-
       {/* Proctoring Warning Modal */}
       <Modal
         isOpen={warningModal}

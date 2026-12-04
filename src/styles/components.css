@@ -1013,3 +1013,231 @@
   .history-trend-heading { flex-direction: column; }
   .history-chart-wrap { height: 250px; }
 }
+
+/* Practice Set: HTML question-page enhancements (scoped; Test Series is untouched) */
+.practice-html-shell {
+  --ph-bg: #0D0B1A; --ph-panel: #13102A; --ph-card: #1E1A38; --ph-card2: #251F42;
+  --ph-text: #F0EEFF; --ph-muted: #A89EC9; --ph-dim: #6B5F8E; --ph-border: rgba(255,255,255,.08);
+  background: var(--ph-bg); color: var(--ph-text);
+}
+.practice-html-shell .exam-topbar { background: var(--ph-panel); border-color: var(--ph-border); }
+.practice-html-shell .exam-question-card,
+.practice-html-shell .exam-side-tools > .card { background: var(--ph-card); border-color: var(--ph-border); color: var(--ph-text); }
+.practice-html-shell .exam-option { background: var(--ph-card); border-color: var(--ph-border); color: var(--ph-text); }
+.practice-html-shell .exam-option.selected { background: rgba(108,71,255,.14); border-color: rgba(108,71,255,.55); }
+.practice-html-shell .exam-option.correct { background: rgba(0,200,122,.12); border-color: rgba(0,200,122,.5); }
+.practice-html-shell .exam-option.wrong { background: rgba(255,91,91,.1); border-color: rgba(255,91,91,.5); }
+.practice-progress-strip { padding: 10px 24px 12px; background: #13102A; border-bottom: 1px solid rgba(255,255,255,.08); }
+.practice-progress-head { display:flex; justify-content:space-between; color:#A89EC9; font-size:12px; margin-bottom:7px; }
+.practice-progress-track { height:4px; background:rgba(255,255,255,.08); border-radius:20px; overflow:hidden; }
+.practice-progress-track span { display:block; height:100%; background:linear-gradient(90deg,#6C47FF,#B39EFF); transition:width .25s; }
+.practice-dots { display:flex; flex-wrap:wrap; gap:6px; margin-top:9px; }
+.practice-dots button { width:10px; height:10px; border:0; border-radius:50%; background:rgba(255,255,255,.16); padding:0; cursor:pointer; }
+.practice-dots button.answered { background:#00C87A; }
+.practice-dots button.not-answered { background:#FF5B5B; }
+.practice-dots button.marked { background:#9B59FF; }
+.practice-dots button.answered-marked { background:#3B82F6; }
+.practice-dots button.active { outline:3px solid rgba(108,71,255,.4); background:#6C47FF; }
+.practice-action-row { display:flex; gap:8px; flex-wrap:wrap; margin-top:18px; }
+.practice-notes-panel { margin-top:12px; padding:14px; border:1px solid rgba(108,71,255,.25); border-radius:12px; background:rgba(108,71,255,.07); }
+.practice-notes-panel label { display:block; font-size:12px; font-weight:700; margin-bottom:8px; color:#B39EFF; }
+.practice-notes-panel textarea { width:100%; min-height:96px; resize:vertical; padding:12px; border-radius:9px; border:1px solid var(--ph-border); background:#0D0B1A; color:#F0EEFF; font:13px/1.6 inherit; }
+.practice-notes-panel small { display:block; color:#A89EC9; margin-top:5px; font-size:11px; }
+.practice-wrong-explanations { margin-top:14px; padding-top:12px; border-top:1px solid rgba(255,255,255,.1); }
+.practice-wrong-explanations strong { display:block; color:#FF8585; margin-bottom:8px; font-size:13px; }
+.practice-wrong-explanations p { margin-top:7px; font-size:12px; line-height:1.6; color:#C9C1E2; }
+.practice-wrong-explanations b { color:#FFB0B0; }
+.practice-feedback { display:flex; align-items:center; flex-wrap:wrap; gap:7px; margin-top:14px; font-size:11px; color:#A89EC9; }
+.practice-feedback button { padding:4px 10px; border:1px solid var(--ph-border); border-radius:30px; background:transparent; color:#C9C1E2; cursor:pointer; }
+.practice-feedback button.active { background:rgba(108,71,255,.2); border-color:#6C47FF; color:#D0C4FF; }
+.practice-calculator-popover { position:fixed; z-index:260; top:76px; right:22px; width:min(340px, calc(100vw - 24px)); max-height:calc(100vh - 96px); overflow:auto; padding:10px; border:1px solid rgba(108,71,255,.4); border-radius:14px; background:#13102A; box-shadow:0 16px 50px rgba(0,0,0,.5); }
+.practice-calculator-head { display:flex; justify-content:space-between; align-items:center; color:#F0EEFF; padding:4px 4px 10px; }
+.practice-calculator-head button { border:0; background:transparent; color:#A89EC9; cursor:pointer; padding:5px; }
+.practice-calculator-popover .scientific-calculator { padding:12px; background:#1E1A38; border-color:rgba(255,255,255,.08); }
+.practice-mistake-item { padding:12px 0; border-bottom:1px solid var(--border); }
+.practice-mistake-item:last-child { border-bottom:0; }
+.practice-focus-mode .practice-progress-strip,
+.practice-focus-mode .exam-side-tools { display:none !important; }
+.practice-focus-mode .exam-body { grid-template-columns:minmax(0,850px); justify-content:center; }
+@media(max-width:800px) {
+ .practice-progress-strip { padding-left:14px; padding-right:14px; }
+ .practice-calculator-popover { right:12px; top:70px; }
+ .practice-html-shell .exam-topbar { height:auto; min-height:64px; padding:10px 14px; flex-wrap:wrap; }
+}
+
+/* Shared exam tools and calculator polish for Practice Sets + Test Series */
+.exam-shell .practice-progress-strip { background: var(--surface); border-bottom: 1px solid var(--border); }
+.exam-shell:not(.practice-html-shell) .practice-progress-head { color: var(--text-secondary); }
+.exam-shell:not(.practice-html-shell) .practice-progress-track { background: var(--surface-muted); }
+.exam-shell:not(.practice-html-shell) .practice-progress-track span { background: linear-gradient(90deg, var(--primary), #8B7BFF); }
+.exam-shell:not(.practice-html-shell) .practice-dots button { background: var(--border); }
+.exam-shell:not(.practice-html-shell) .practice-dots button.answered { background: var(--success); }
+.exam-shell:not(.practice-html-shell) .practice-dots button.not-answered { background: var(--danger); }
+.exam-shell:not(.practice-html-shell) .practice-dots button.marked { background: #9B59FF; }
+.exam-shell:not(.practice-html-shell) .practice-dots button.answered-marked { background: #3B82F6; }
+.exam-shell:not(.practice-html-shell) .practice-dots button.active { outline: 3px solid color-mix(in srgb, var(--primary) 25%, transparent); background: var(--primary); }
+.practice-calculator-popover { backdrop-filter: blur(18px); }
+.practice-calculator-popover .scientific-calculator {
+  border: 1px solid rgba(255,255,255,.09); border-radius: 12px; color: #F4F1FF;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.04);
+}
+.scientific-calculator .calculator-display {
+  min-height: 86px; padding: 13px 15px; margin: 10px 0 13px; border-radius: 11px;
+  background: linear-gradient(145deg, #100D20, #19142D); border: 1px solid rgba(255,255,255,.08);
+  text-align: right; overflow: hidden;
+}
+.scientific-calculator .calculator-result { color: #F5F1FF; font-size: 27px; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
+.scientific-calculator .calculator-keys { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
+.scientific-calculator .calculator-keys .btn { min-height: 39px; border-radius: 9px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.08); color: #E9E4FF; }
+.scientific-calculator .calculator-keys .btn:hover { background: rgba(139,123,255,.2); border-color: rgba(139,123,255,.45); }
+.scientific-calculator .calculator-keys .btn-primary { background: linear-gradient(135deg,#6C47FF,#8D72FF); border-color: transparent; color: white; }
+.scientific-calculator .calculator-keys .btn-ghost { grid-column: span 3; }
+.scientific-calculator .btn-ghost { color: #C8BFFF; }
+@media(max-width:800px) { .exam-shell .practice-progress-strip { padding-left:14px; padding-right:14px; } }
+
+/* Shared exam sidebar guide inspired by the supplied question-page reference */
+.exam-sidebar-guide { display: grid; gap: 0; }
+.exam-sidebar-section { padding: 12px 0; border-bottom: 1px solid var(--border); }
+.exam-sidebar-section:first-child { padding-top: 2px; }
+.exam-sidebar-section:last-child { border-bottom: 0; padding-bottom: 2px; }
+.exam-sidebar-heading { margin: 0 0 10px; color: var(--text-muted); font-size: 10px; font-weight: 800; letter-spacing: .09em; }
+.exam-marking-row { display:flex; align-items:center; justify-content:space-between; gap:12px; margin: 7px 0; font-size: 12px; color: var(--text-secondary); }
+.exam-marking-row strong { font-variant-numeric: tabular-nums; }
+.exam-mark-positive { color: #16a879; }
+.exam-mark-negative { color: #e06b75; }
+.exam-shortcut-row { display:flex; align-items:center; gap:10px; margin: 7px 0; color: var(--text-secondary); font-size: 11px; }
+.exam-shortcut-row > span:first-child { display:flex; align-items:center; gap:4px; min-width:72px; }
+.exam-shortcut-row kbd { min-width:19px; padding:2px 5px; border:1px solid var(--border); border-radius:5px; background:var(--surface-muted); color:var(--text-primary); text-align:center; font: inherit; font-size:10px; }
+.practice-html-shell .exam-sidebar-guide { background: var(--ph-card); border-color: var(--ph-border); color: var(--ph-text); }
+.practice-html-shell .exam-sidebar-section { border-color: var(--ph-border); }
+.practice-html-shell .exam-sidebar-heading { color: #9589b8; }
+.practice-html-shell .exam-shortcut-row { color: #c2bad8; }
+.practice-html-shell .exam-shortcut-row kbd { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.12); color: #eee9ff; }
+
+/* Shared exam sidebar guide inspired by the supplied question-page reference */
+.exam-sidebar-guide { display: grid; gap: 0; }
+.exam-sidebar-section { padding: 12px 0; border-bottom: 1px solid var(--border); }
+.exam-sidebar-section:first-child { padding-top: 2px; }
+.exam-sidebar-section:last-child { border-bottom: 0; padding-bottom: 2px; }
+.exam-sidebar-heading { margin: 0 0 10px; color: var(--text-muted); font-size: 10px; font-weight: 800; letter-spacing: .09em; }
+.exam-marking-row { display:flex; align-items:center; justify-content:space-between; gap:12px; margin: 7px 0; font-size: 12px; color: var(--text-secondary); }
+.exam-marking-row strong { font-variant-numeric: tabular-nums; }
+.exam-mark-positive { color: #16a879; }
+.exam-mark-negative { color: #e06b75; }
+.exam-shortcut-row { display:flex; align-items:center; gap:10px; margin: 7px 0; color: var(--text-secondary); font-size: 11px; }
+.exam-shortcut-row > span:first-child { display:flex; align-items:center; gap:4px; min-width:72px; }
+.exam-shortcut-row kbd { min-width:19px; padding:2px 5px; border:1px solid var(--border); border-radius:5px; background:var(--surface-muted); color:var(--text-primary); text-align:center; font: inherit; font-size:10px; }
+.practice-html-shell .exam-sidebar-guide { background: var(--ph-card); border-color: var(--ph-border); color: var(--ph-text); }
+.practice-html-shell .exam-sidebar-section { border-color: var(--ph-border); }
+.practice-html-shell .exam-sidebar-heading { color: #9589b8; }
+.practice-html-shell .exam-shortcut-row { color: #c2bad8; }
+.practice-html-shell .exam-shortcut-row kbd { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.12); color: #eee9ff; }
+
+/* Practice Set light-theme correction: keep all question-page surfaces readable */
+[data-theme="light"] .practice-html-shell {
+  --ph-bg: #F2F6FC;
+  --ph-panel: #FFFFFF;
+  --ph-card: #FFFFFF;
+  --ph-card2: #EEF2F7;
+  --ph-text: #172B45;
+  --ph-muted: #4A5F7A;
+  --ph-dim: #5A6F8C;
+  --ph-border: #D5DEEA;
+  background: var(--ph-bg);
+  color: var(--ph-text);
+}
+[data-theme="light"] .practice-html-shell .exam-topbar,
+[data-theme="light"] .practice-html-shell .exam-question-card,
+[data-theme="light"] .practice-html-shell .exam-side-tools > .card,
+[data-theme="light"] .practice-html-shell .exam-option {
+  background: #FFFFFF;
+  color: #172B45;
+  border-color: #D5DEEA;
+}
+[data-theme="light"] .practice-html-shell .exam-option:hover { background: #F7FAFE; }
+[data-theme="light"] .practice-html-shell .exam-option.selected {
+  background: #EAF0FA;
+  border-color: #5476A6;
+  color: #172B45;
+}
+[data-theme="light"] .practice-html-shell .exam-option.correct {
+  background: #E3F6F4;
+  border-color: #19A38F;
+  color: #145B53;
+}
+[data-theme="light"] .practice-html-shell .exam-option.wrong {
+  background: #FDECEC;
+  border-color: #D66A70;
+  color: #842B31;
+}
+[data-theme="light"] .practice-html-shell .practice-progress-strip {
+  background: #FFFFFF;
+  border-color: #E8EDF3;
+}
+[data-theme="light"] .practice-html-shell .practice-progress-head { color: #4A5F7A; }
+[data-theme="light"] .practice-html-shell .practice-progress-track { background: #E8EDF3; }
+[data-theme="light"] .practice-html-shell .practice-progress-track span { background: linear-gradient(90deg, #102D55, #5476A6); }
+[data-theme="light"] .practice-html-shell .practice-dots button { background: #D5DEEA; }
+[data-theme="light"] .practice-html-shell .practice-dots button.answered { background: #19B5A5; }
+[data-theme="light"] .practice-html-shell .practice-dots button.not-answered { background: #E5484D; }
+[data-theme="light"] .practice-html-shell .practice-dots button.marked { background: #F7931E; }
+[data-theme="light"] .practice-html-shell .practice-dots button.answered-marked { background: #6B4FBB; }
+[data-theme="light"] .practice-html-shell .practice-dots button.active { outline-color: rgba(16,45,85,.22); background: #102D55; }
+[data-theme="light"] .practice-html-shell .practice-notes-panel {
+  background: #F7FAFE;
+  border-color: #D5DEEA;
+}
+[data-theme="light"] .practice-html-shell .practice-notes-panel label { color: #294D7A; }
+[data-theme="light"] .practice-html-shell .practice-notes-panel textarea {
+  background: #FFFFFF;
+  color: #172B45;
+  border-color: #D5DEEA;
+}
+[data-theme="light"] .practice-html-shell .practice-notes-panel small,
+[data-theme="light"] .practice-html-shell .practice-feedback { color: #4A5F7A; }
+[data-theme="light"] .practice-html-shell .practice-wrong-explanations { border-color: #E8EDF3; }
+[data-theme="light"] .practice-html-shell .practice-wrong-explanations p { color: #4A5F7A; }
+[data-theme="light"] .practice-html-shell .practice-wrong-explanations b { color: #842B31; }
+[data-theme="light"] .practice-html-shell .practice-feedback button {
+  color: #294D7A;
+  border-color: #D5DEEA;
+}
+[data-theme="light"] .practice-html-shell .practice-feedback button.active {
+  background: #EAF0FA;
+  border-color: #5476A6;
+  color: #102D55;
+}
+[data-theme="light"] .practice-html-shell .practice-calculator-popover {
+  background: #FFFFFF;
+  border-color: #D5DEEA;
+  box-shadow: 0 16px 40px rgba(16,45,85,.18);
+}
+[data-theme="light"] .practice-html-shell .practice-calculator-head { color: #172B45; }
+[data-theme="light"] .practice-html-shell .practice-calculator-head button { color: #4A5F7A; }
+[data-theme="light"] .practice-html-shell .practice-calculator-popover .scientific-calculator {
+  background: #F2F6FC;
+  border-color: #D5DEEA;
+  color: #172B45;
+}
+[data-theme="light"] .practice-html-shell .scientific-calculator .calculator-display {
+  background: #FFFFFF;
+  border-color: #D5DEEA;
+}
+[data-theme="light"] .practice-html-shell .scientific-calculator .calculator-result { color: #172B45; }
+[data-theme="light"] .practice-html-shell .scientific-calculator .calculator-keys .btn {
+  background: #FFFFFF;
+  border-color: #D5DEEA;
+  color: #294D7A;
+}
+[data-theme="light"] .practice-html-shell .scientific-calculator .calculator-keys .btn:hover { background: #EAF0FA; }
+[data-theme="light"] .practice-html-shell .scientific-calculator .calculator-keys .btn-primary {
+  background: #102D55;
+  border-color: #102D55;
+  color: #FFFFFF;
+}
+[data-theme="light"] .practice-html-shell .scientific-calculator .btn-ghost { color: #294D7A; }
+[data-theme="light"] .practice-html-shell .exam-sidebar-guide { background: #FFFFFF; border-color: #D5DEEA; color: #172B45; }
+[data-theme="light"] .practice-html-shell .exam-sidebar-section { border-color: #E8EDF3; }
+[data-theme="light"] .practice-html-shell .exam-sidebar-heading { color: #5A6F8C; }
+[data-theme="light"] .practice-html-shell .exam-shortcut-row { color: #4A5F7A; }
+[data-theme="light"] .practice-html-shell .exam-shortcut-row kbd { background: #EEF2F7; border-color: #D5DEEA; color: #172B45; }
